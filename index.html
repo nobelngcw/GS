@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>時光屋家務</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="時光屋">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4f2ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a1d21" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 家務行事曆 v3 · 四人共享 · 月曆/清單/統計 · 人名=顏色 */
+:root{
+  --bg:#f4f2ec; --card:#ffffff; --ink:#23282d; --muted:#8c93a0; --line:#e5e3db;
+  --accent:#2f6d6a; --today:#fff6e6; --todayline:#e8a33d; --over:#d9534f; --over-bg:#fbeaea;
+  --nobel:#2E86AB; --junjun:#D1562F; --hans:#3A7D44; --aiying:#8E44AD; --rot:#6b7280;
+  --nobel-bg:#e9f2f8; --junjun-bg:#fbeae3; --hans-bg:#e8f1ea; --aiying-bg:#f2eaf7; --rot-bg:#eef0f2;
+  --font:"Noto Sans TC",system-ui,-apple-system,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1a1d21; --card:#252a30; --ink:#e8eaed; --muted:#9aa2ad; --line:#363b42;
+  --accent:#4db6a8; --today:#2e2a1e; --todayline:#e8a33d; --over:#e06b67; --over-bg:#3a2320;
+  --nobel:#4aa3cc; --junjun:#e8774f; --hans:#5aa866; --aiying:#b06fd0; --rot:#9aa2ad;
+  --nobel-bg:#1e3340; --junjun-bg:#3a241c; --hans-bg:#1f3325; --aiying-bg:#2e2139; --rot-bg:#2a2e34;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#1a1d21; --card:#252a30; --ink:#e8eaed; --muted:#9aa2ad; --line:#363b42;
+  --accent:#4db6a8; --today:#2e2a1e; --todayline:#e8a33d; --over:#e06b67; --over-bg:#3a2320;
+  --nobel:#4aa3cc; --junjun:#e8774f; --hans:#5aa866; --aiying:#b06fd0; --rot:#9aa2ad;
+  --nobel-bg:#1e3340; --junjun-bg:#3a241c; --hans-bg:#1f3325; --aiying-bg:#2e2139; --rot-bg:#2a2e34;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.4;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script>window.__API="https://script.google.com/macros/s/AKfycbwljaHyjvbJy1li4IKaKThG3oU7jS3cQqs32yagjJvhq9vfpv6DeXqQzpQrWO36mIhftQ/exec";(function(){var q=new URLSearchParams(location.search);window.__INJECT={me:q.get('me')||''};})();</script>
+<style>
+#passwall{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+#passwall form{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:center}
+#passwall h2{font-size:1.3rem;font-weight:900}
+#passwall p{font-size:.8rem;color:var(--muted);margin:6px 0 16px}
+#passin{width:100%;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;padding:0 14px;text-align:center}
+#passwall button{width:100%;height:46px;margin-top:10px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer}
+#passmsg{font-size:.78rem;color:var(--over);min-height:1.2em;margin-top:10px}
+</style>
+<div id="passwall" class="hide"><form id="passform" autocomplete="off">
+  <h2>🏠 時光屋家務</h2><p>輸入家用密碼（只要輸入一次）</p>
+  <label for="passin" class="hide">家用密碼</label>
+  <input id="passin" type="password" inputmode="text" placeholder="家用密碼">
+  <button type="submit">進入</button>
+  <div id="passmsg"></div>
+</form></div>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:0 16px 70px}
+header{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 8px;border-bottom:1px solid var(--line)}
+.htop{display:flex;align-items:center;gap:8px}
+h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
+.mebtn{margin-left:auto}
+.todaybtn{font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--todayline);background:var(--today);color:var(--todayline);cursor:pointer}
+.sub{font-size:.72rem;color:var(--muted);margin-top:2px}
+.status{font-size:.68rem;margin-top:3px;padding:2px 8px;border-radius:10px;display:inline-block;background:var(--rot-bg);color:var(--muted)}
+.status.live{background:var(--hans-bg);color:var(--hans);font-weight:700}
+.tabs{display:flex;gap:6px;margin-top:9px}
+.tbtn{flex:1;min-width:0;font-size:.76rem;font-weight:800;padding:8px 0;white-space:nowrap;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.tbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.who{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.who::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;font-size:.78rem;font-weight:800;padding:5px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.chip[data-w="all"]{color:var(--accent);border-color:var(--accent)}
+.chip[data-w="Nobel"]{color:var(--nobel);border-color:var(--nobel);background:var(--nobel-bg)}
+.chip[data-w="君君"]{color:var(--junjun);border-color:var(--junjun);background:var(--junjun-bg)}
+.chip[data-w="Hans"]{color:var(--hans);border-color:var(--hans);background:var(--hans-bg)}
+.chip[data-w="艾穎"]{color:var(--aiying);border-color:var(--aiying);background:var(--aiying-bg)}
+.chip[data-w="Nobel"] i{background:var(--nobel)} .chip[data-w="君君"] i{background:var(--junjun)}
+.chip[data-w="Hans"] i{background:var(--hans)} .chip[data-w="艾穎"] i{background:var(--aiying)}
+.chip.on{color:#fff}
+.chip.on i{background:#fff}
+.chip.on[data-w="all"]{background:var(--accent)}
+.chip.on[data-w="Nobel"]{background:var(--nobel)}
+.chip.on[data-w="君君"]{background:var(--junjun)}
+.chip.on[data-w="Hans"]{background:var(--hans)}
+.chip.on[data-w="艾穎"]{background:var(--aiying)}
+.mnav{display:flex;gap:6px;margin-top:8px}
+.mbtn{flex:1;font-size:.76rem;font-weight:700;padding:6px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.mbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.hide{display:none!important}
+</style>
+<div class="wrap">
+<header>
+  <div class="htop">
+    <h1>🏠 時光屋家務</h1>
+    <button class="mebtn" id="mebtn">我是誰？</button>
+    <button class="todaybtn" id="todaybtn" style="margin-left:0">今天</button>
+  </div>
+  <div id="status" class="status hide">連線中…</div>
+  <div class="tabs" id="tabs">
+    <button class="tbtn on" data-v="cal">🗓️ 月曆</button>
+    <button class="tbtn" data-v="list">📋 清單</button>
+    <button class="tbtn" data-v="jobs">🤝 接單</button>
+    <button class="tbtn" data-v="stats">📊 統計</button>
+    <button class="tbtn" data-v="money">💰 帳本</button>
+  </div>
+  <div class="who" id="who">
+    <button class="chip on" data-w="all">全部</button>
+    <button class="chip" data-w="Nobel"><i></i>Nobel</button>
+    <button class="chip" data-w="君君"><i></i>君君</button>
+    <button class="chip" data-w="Hans"><i></i>Hans</button>
+    <button class="chip" data-w="艾穎"><i></i>艾穎</button>
+  </div>
+  <div class="mnav" id="mnav">
+    <button class="mbtn" data-m="2026-12">12月</button>
+    <button class="mbtn" data-m="2027-01">1月</button>
+    <button class="mbtn" data-m="2027-02">2月</button>
+    <button class="mbtn" data-m="2027-03">3月</button>
+  </div>
+</header>
+
+<style>
+.day{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
+.day.today{border-color:var(--todayline);box-shadow:0 0 0 2px var(--todayline) inset;background:var(--today)}
+.dhead{display:flex;align-items:baseline;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line)}
+.dnum{font-size:1.05rem;font-weight:900}
+.ddow{font-size:.8rem;color:var(--muted);font-weight:700}
+.ddow.we{color:var(--junjun)}
+.dprog{margin-left:auto;font-size:.72rem;font-weight:800;color:var(--muted)}
+.dprog.done{color:var(--hans)}
+.dtoday{font-size:.66rem;font-weight:800;color:var(--todayline);background:var(--card);padding:2px 7px;border-radius:8px}
+.task{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid var(--line)}
+.task:first-child{border-top:none}
+.task.over{background:var(--over-bg)}
+.cb{flex:0 0 auto;width:28px;height:28px;border-radius:8px;border:2px solid var(--line);background:var(--card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.95rem;color:transparent;transition:.12s}
+.cb.done{background:var(--accent);border-color:var(--accent);color:#fff}
+.tmid{flex:1;min-width:0}
+.tname{font-size:.9rem;font-weight:500}
+.task.done .tname{text-decoration:line-through;color:var(--muted)}
+.tmeta{font-size:.68rem;color:var(--muted);margin-top:1px;display:flex;gap:6px;flex-wrap:wrap}
+.overtag{color:var(--over);font-weight:800}
+.gracetag{color:var(--todayline);font-weight:800}
+.nofinetag{color:var(--muted);font-weight:800}
+.hol{font-size:.7rem;font-weight:800;color:var(--over);background:rgba(220,60,60,.1);padding:1px 7px;border-radius:9px}
+.cell .hl{font-size:.52rem;font-weight:800;color:var(--over);line-height:1;margin-top:1px;white-space:nowrap}
+.cell.holi .cn,.cell.holi.allzero .cn{color:var(--over)}
+.owner{flex:0 0 auto;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:12px}
+.owner[data-o="Nobel"]{color:var(--nobel);background:var(--nobel-bg)}
+.owner[data-o="君君"]{color:var(--junjun);background:var(--junjun-bg)}
+.owner[data-o="Hans"]{color:var(--hans);background:var(--hans-bg)}
+.owner[data-o="艾穎"]{color:var(--aiying);background:var(--aiying-bg)}
+.owner[data-o="rot"]{color:var(--rot);background:var(--rot-bg)}
+.empty{text-align:center;color:var(--muted);font-size:.85rem;padding:30px}
+.more{flex:0 0 auto;min-width:56px;height:36px;padding:0 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-family:var(--font);font-size:.82rem;font-weight:800;cursor:pointer}
+.task.ghost,.task.skipped{opacity:.6}
+.task.ghost .tname,.task.skipped .tname{text-decoration:line-through;color:var(--muted)}
+.gicon{flex:0 0 auto;width:28px;text-align:center;color:var(--muted);font-size:1rem}
+.linkbtn{flex:0 0 auto;min-width:56px;height:36px;font-family:var(--font);font-size:.78rem;font-weight:800;color:var(--accent);background:var(--card);border:1.5px solid var(--accent);border-radius:10px;padding:0 10px;cursor:pointer}
+.movedtag{color:var(--accent);font-weight:700}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto}
+.sheet h3{font-size:1rem;font-weight:800}
+.ssub{font-size:.74rem;color:var(--muted);margin:2px 0 12px}
+.sopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:var(--font);font-size:.9rem;font-weight:700;margin-bottom:8px;cursor:pointer;text-align:left}
+.sopt small{color:var(--muted);font-weight:500;font-size:.76rem;text-align:right}
+.sopt:disabled{opacity:.45;cursor:default}
+.sopt.skip{color:var(--over)}
+.snote{font-size:.78rem;color:var(--over);background:var(--over-bg);border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.sopt.undo{color:var(--accent)}
+.spick{display:flex;gap:8px;align-items:center;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
+.spick label{font-size:.9rem;font-weight:700;flex:0 0 auto}
+.spick input{flex:1;min-width:0;font-family:var(--font);font-size:.9rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.spick button{flex:0 0 auto;font-family:var(--font);font-size:.8rem;font-weight:800;padding:7px 12px;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer}
+.spick button:disabled{opacity:.4}
+.srange{font-size:.72rem;color:var(--muted);margin:-4px 4px 10px}
+.scancel{width:100%;padding:11px;border:none;border-radius:12px;background:var(--bg);color:var(--muted);font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;margin-top:4px}
+.mebtn{font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.mebtn[data-o]{color:#fff;border-color:transparent}
+.mebtn[data-o="Nobel"]{background:var(--nobel)} .mebtn[data-o="君君"]{background:var(--junjun)}
+.mebtn[data-o="Hans"]{background:var(--hans)} .mebtn[data-o="艾穎"]{background:var(--aiying)}
+.tbtn .badge{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--over);color:#fff;font-size:.66rem;margin-left:4px;padding:0 4px}
+.more{line-height:1.15}
+.dealline{display:block;font-size:.7rem;font-weight:800;margin-top:2px}
+.dealline.acc{color:var(--hans)} .dealline.wait{color:var(--todayline)} .dealline.open{color:var(--accent)} .dealline.no{color:var(--over)}
+.inbox{background:var(--card);border:1.5px solid var(--todayline);border-radius:14px;padding:10px 12px;margin:13px 0 10px}
+.inbox h4{font-size:.84rem;font-weight:800;margin-bottom:6px}
+.req{border-top:1px solid var(--line);padding:9px 0}
+.req:first-of-type{border-top:none}
+.req .rt{font-size:.86rem;font-weight:700}
+.req .rs{font-size:.72rem;color:var(--muted);margin-top:1px}
+.req .rp{font-size:1rem;font-weight:900;color:var(--accent)}
+.rbtns{display:flex;gap:6px;margin-top:7px}
+.rbtns button{flex:1;height:36px;border-radius:10px;font-family:var(--font);font-size:.8rem;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.rbtns .yes{background:var(--accent);border-color:var(--accent);color:#fff}
+.rbtns .no{color:var(--over)}
+.ssec{font-size:.78rem;font-weight:800;color:var(--muted);margin:14px 0 8px;letter-spacing:.5px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.pchip{height:38px;min-width:64px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-family:var(--font);font-size:.86rem;font-weight:800;cursor:pointer}
+.pchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pchip[data-p="Nobel"].on{background:var(--nobel);border-color:var(--nobel)} .pchip[data-p="君君"].on{background:var(--junjun);border-color:var(--junjun)}
+.pchip[data-p="Hans"].on{background:var(--hans);border-color:var(--hans)} .pchip[data-p="艾穎"].on{background:var(--aiying);border-color:var(--aiying)}
+.pin{width:110px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:.86rem;padding:0 10px}
+.sgo{width:100%;height:44px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-family:var(--font);font-size:.92rem;font-weight:800;cursor:pointer;margin:4px 0 6px}
+.sgo:disabled{opacity:.4;cursor:default}
+.dealbox{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:.84rem}
+.dealbox b{color:var(--accent)}
+.money{margin-top:13px}
+.mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.mcard h3{font-size:.88rem;font-weight:800}
+.mcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 12px}
+.mrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.mrow:first-of-type{border-top:none}
+.mname{font-weight:800;font-size:.84rem;width:52px;flex:0 0 auto}
+.mname[data-o="Nobel"]{color:var(--nobel)} .mname[data-o="君君"]{color:var(--junjun)}
+.mname[data-o="Hans"]{color:var(--hans)} .mname[data-o="艾穎"]{color:var(--aiying)}
+.mamt{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
+.mamt.pos{color:var(--hans)} .mamt.neg{color:var(--over)} .mamt.zero{color:var(--muted)}
+.owe{flex:1;font-size:.86rem}
+.setbtn{height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--accent);background:var(--card);color:var(--accent);font-family:var(--font);font-size:.78rem;font-weight:800;cursor:pointer}
+.mlog{font-size:.78rem;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.mlog:first-of-type{border-top:none}
+.mlog .ml1{flex:1}
+.mlog .ml2{font-weight:800;font-variant-numeric:tabular-nums}
+.bonus{display:inline-block;font-size:.66rem;font-weight:800;color:var(--hans);background:var(--hans-bg);border-radius:8px;padding:1px 6px;margin-left:4px}
+.nbar{display:block;width:100%;margin:13px 0 0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--todayline);background:var(--today);color:var(--ink);font-family:var(--font);font-size:.86rem;font-weight:800;text-align:left;cursor:pointer}
+#jobs{margin-top:13px}
+.jcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+.jcard h3{font-size:.9rem;font-weight:800}
+.jcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 8px}
+.jempty{font-size:.8rem;color:var(--muted);padding:8px 0}
+.fold{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 0;border:none;border-top:1px dashed var(--line);background:none;color:var(--muted);font-family:var(--font);font-size:.8rem;font-weight:700;cursor:pointer}
+.jrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.jrow:first-of-type{border-top:none}
+.jrow.done .tname{text-decoration:line-through;color:var(--muted)}
+.jrow.over .tmeta{color:var(--over)}
+.jprice{font-weight:900;color:var(--hans);font-variant-numeric:tabular-nums}
+.fund{display:flex;gap:12px;margin-bottom:10px}
+.fund>div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
+.flab{font-size:.7rem;color:var(--muted)}
+.fcash{font-size:1.4rem;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
+.fdue{font-size:1.4rem;font-weight:900;color:var(--over);font-variant-numeric:tabular-nums}
+.setbtn.wide{width:100%;height:40px;margin-top:4px}
+.setbtn:disabled{opacity:.4;cursor:default}
+.mfund{font-size:.72rem;color:var(--over);font-weight:700}
+.ptxt{flex:1;font-size:.78rem}
+.latep{display:block;font-size:.66rem;color:var(--over);font-weight:700;text-align:right}
+.jl{padding:9px 0;border-top:1px solid var(--line)}
+.jl:first-of-type{border-top:none}
+.jl1{display:flex;align-items:center;gap:8px}
+.jk{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--hans-bg);color:var(--hans)}
+.jk.rev{background:var(--rot-bg);color:var(--muted)}
+.jk.pen{background:var(--over-bg);color:var(--over)}
+.jk.out{background:var(--nobel-bg);color:var(--nobel)}
+.ja{margin-left:auto;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums}
+.jd{font-size:.8rem;margin-top:3px}
+.jw{font-size:.68rem;color:var(--muted);margin-top:2px}
+.jbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+#jmonth{height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:.82rem;padding:0 8px}
+.jtip{font-size:.68rem;color:var(--muted)}
+</style>
+
+<style>
+#cal{margin-top:13px}
+.calgrid{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px}
+.calrow{display:grid;grid-template-columns:repeat(7,1fr)}
+.cdow{text-align:center;font-size:.68rem;font-weight:800;color:var(--muted);padding:4px 0}
+.cdow.we{color:var(--junjun)}
+.cell{aspect-ratio:1/1.05;border-radius:9px;display:flex;flex-direction:column;align-items:center;padding:4px 2px 3px;cursor:pointer;border:1.5px solid transparent;position:relative}
+.cell.out{opacity:.25;pointer-events:none}
+.cell.today{background:var(--today);border-color:var(--todayline)}
+.cell.sel{border-color:var(--accent)}
+.cell.over{box-shadow:0 0 0 1.5px var(--over) inset}
+.cell .cn{font-size:.82rem;font-weight:700}
+.cell.allzero .cn{color:var(--muted)}
+.dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:3px;max-width:34px}
+.dot{width:6px;height:6px;border-radius:50%}
+.dot.done{opacity:.3}
+.dot[data-o="Nobel"]{background:var(--nobel)} .dot[data-o="君君"]{background:var(--junjun)}
+.dot[data-o="Hans"]{background:var(--hans)} .dot[data-o="艾穎"]{background:var(--aiying)}
+.dot[data-o="rot"]{background:var(--rot)}
+.alldone{position:absolute;top:2px;right:3px;font-size:.6rem;color:var(--hans)}
+.calleg{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:.64rem;color:var(--muted)}
+.detail{margin-top:12px}
+</style>
+<div id="inbox"></div>
+<div id="cal">
+  <div class="calgrid">
+    <div class="calrow" id="caldow"></div>
+    <div class="calrow" id="calcells"></div>
+  </div>
+  <div class="calleg"><span>灰點＝廁所輪值</span><span>淡點＝已完成</span><span>紅框＝逾期</span></div>
+  <div class="detail" id="detail"></div>
+</div>
+
+<style>
+#list{margin-top:13px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.ptitle{display:flex;align-items:baseline;gap:8px;font-size:.92rem;font-weight:800}
+.ptitle .pp{margin-left:auto;font-size:1.05rem;font-weight:900;font-variant-numeric:tabular-nums}
+.pbar{height:9px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:5px}
+.psub{font-size:.72rem;color:var(--muted);margin-top:6px}
+.psub b{color:var(--over)}
+.lfilter{display:flex;gap:6px;margin-bottom:10px}
+.lfb{flex:1;font-size:.78rem;font-weight:700;padding:7px 2px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.lfb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lfb.ov{color:var(--over)}
+.lfb.ov.on{background:var(--over);color:#fff;border-color:var(--over)}
+</style>
+<div id="list" class="hide"></div>
+
+<style>
+#stats{margin-top:13px}
+.statcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.statcard h3{font-size:.88rem;font-weight:800}
+.statcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 12px}
+.srow{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.sname{width:52px;font-size:.8rem;font-weight:800;flex:0 0 auto}
+.sname[data-o="Nobel"]{color:var(--nobel)} .sname[data-o="君君"]{color:var(--junjun)}
+.sname[data-o="Hans"]{color:var(--hans)} .sname[data-o="艾穎"]{color:var(--aiying)}
+.sname[data-o="all"]{color:var(--accent)}
+.sbar{flex:1;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
+.sbar i{display:block;height:100%;border-radius:8px}
+.spct{width:84px;text-align:right;font-size:.74rem;font-weight:700;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.statnote{font-size:.72rem;color:var(--muted);line-height:1.6}
+</style>
+<div id="stats" class="hide"></div>
+<div id="jobs" class="hide"></div>
+<div id="money" class="money hide"></div>
+</div>
+<div id="sheetroot"></div>
+
+<script>
+const EVENTS = {"2026-12-01": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-02": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-04": [["🌱", "植物澆水", "Nobel", "客廳"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2026-12-05": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2026-12-06": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2026-12-07": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2026-12-09": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2026-12-10": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-11": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2026-12-12": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2026-12-13": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["📺", "電視櫃下方存糧", "Hans", "客廳"], ["📺", "電視櫃上方整理", "君君", "客廳"]], "2026-12-14": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2026-12-16": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-18": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2026-12-19": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "Nobel", "客廳"]], "2026-12-20": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["👟", "鞋櫃清潔+整理", "Nobel", "客廳"]], "2026-12-21": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2026-12-22": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-23": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2026-12-25": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2026-12-26": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2026-12-27": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🔑", "鑰匙區清潔+雜物", "君君", "客廳"]], "2026-12-28": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2026-12-30": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-31": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-01": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-02": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-01-03": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🪟", "門窗擦拭", "艾穎", "客廳"]], "2027-01-04": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-01-06": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-01-08": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-01-09": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-01-10": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["🔥", "灶台深清+抽油煙機", "Hans", "廚房"]], "2027-01-11": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-01-12": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-13": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-01-15": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-16": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "君君", "客廳"]], "2027-01-17": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🚰", "洗手台底櫥櫃整理", "Nobel", "廚房"]], "2027-01-18": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-01-20": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-01-21": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-22": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-01-23": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-01-24": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🔪", "磨刀", "Hans", "廚房"]], "2027-01-25": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-01-27": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-01-29": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-30": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-01-31": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🥫", "料區整理清潔", "艾穎", "廚房"]], "2027-02-01": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-02-02": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-03": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-02-05": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-02-06": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-02-07": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"]], "2027-02-08": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-02-10": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-02-11": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-12": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-02-13": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "Nobel", "客廳"]], "2027-02-14": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-02-15": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-02-17": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-02-19": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-02-20": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-02-21": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"]], "2027-02-22": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-02-23": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-24": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-02-26": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-02-27": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-02-28": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-03-01": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-03": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-03-04": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-05": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-06": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-03-07": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["📦", "倉庫整理", "君君", "廚房"]], "2027-03-08": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-03-10": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-03-12": [["🫧", "洗洗衣機", "艾穎", "陽台"], ["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-03-13": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "君君", "客廳"]], "2027-03-14": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🍷", "酒區整理&酒杯清潔", "Nobel", "廚房"]], "2027-03-15": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-16": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-17": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-03-19": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-03-20": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-03-21": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🪟", "擦窗口", "艾穎", "陽台"]], "2027-03-22": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-24": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-03-25": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-26": [["🫧", "洗洗衣機", "艾穎", "陽台"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-27": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-03-28": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-03-29": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-31": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]]};
+const WD=["日","一","二","三","四","五","六"];
+const MONTHS=["2026-12","2027-01","2027-02","2027-03"];
+const END="2027-03-31";
+const MEMBERS=["Nobel","君君","Hans","艾穎"];
+const COLOR={"Nobel":"var(--nobel)","君君":"var(--junjun)","Hans":"var(--hans)","艾穎":"var(--aiying)","all":"var(--accent)"};
+const PRICES=[100,200,500];
+const FREQ={
+"植物澆水":"每3天","垃圾分類&倒垃圾":"每週·三人輪","掃地機器人清潔":"每週","拖地+洗手台清潔":"每週",
+"咖啡機清潔":"每週·Nobel/Hans輪","廁所清潔":"每週·四人輪","樓梯掃+拖":"每2週","整理bar台&氣炸鍋桌":"每2週",
+"熱水器桌&上架&櫥櫃":"每2週","洗碗機補鹽&濾水器":"每2週","陽台掃+抹地":"每2週","洗衣精架子整理":"每2週",
+"洗洗衣機":"每2週","烤箱微波擦拭清理":"每月","沙發套與抱枕清洗":"每月","玩具汰舊+深度消毒":"每月·Nobel/君君輪",
+"飯桌零食整理+清潔":"每月",
+"電視櫃上方整理":"每半年","電視櫃下方存糧":"每半年","鞋櫃清潔+整理":"每半年","鑰匙區清潔+雜物":"每半年",
+"門窗擦拭":"每半年","灶台深清+抽油煙機":"每半年","洗手台底櫥櫃整理":"每半年","磨刀":"每半年",
+"料區整理清潔":"每半年","倉庫整理":"每半年","酒區整理&酒杯清潔":"每半年","擦窗口":"每半年"};
+const HIFREQ=["每3天","每週","每2週"];
+/* 費力係數（跟 Excel 同步）；跳過一次＝係數×BASE */
+let BASE=500;
+const FUND="時光撲滿";
+let EFFORT={"植物澆水":0.5,"垃圾分類&倒垃圾":1.0,"掃地機器人清潔":0.8,"拖地+洗手台清潔":1.0,"咖啡機清潔":0.8,
+"廁所清潔":1.8,"樓梯掃+拖":1.0,"整理bar台&氣炸鍋桌":1.0,"熱水器桌&上架&櫥櫃":1.0,"洗碗機補鹽&濾水器":0.8,
+"陽台掃+抹地":1.0,"洗衣精架子整理":0.8,"洗洗衣機":0.5,"烤箱微波擦拭清理":1.3,"沙發套與抱枕清洗":1.0,
+"玩具汰舊+深度消毒":1.3,"飯桌零食整理+清潔":1.0,
+"電視櫃上方整理":1.0,"電視櫃下方存糧":1.0,"鞋櫃清潔+整理":1.0,"鑰匙區清潔+雜物":1.0,"門窗擦拭":1.0,
+"灶台深清+抽油煙機":1.3,"洗手台底櫥櫃整理":1.0,"磨刀":0.8,"料區整理清潔":1.0,"倉庫整理":1.0,"酒區整理&酒杯清潔":1.0,"擦窗口":1.0};
+function isHalf(t){return freqOf(t)==="每半年";}
+let MULT=1.5, AUTO_FROM="";
+const GRACE={"每3天":2,"每週":3,"每2週":7,"每月":14};
+/* 國定假日（行政院人事行政總處公告） */
+const HOLIDAYS={"2026-12-25":["行憲","行憲紀念日"],"2027-01-01":["元旦","元旦"],
+ "2027-02-04":["小年夜","小年夜"],"2027-02-05":["除夕","除夕"],"2027-02-06":["初一","春節初一"],"2027-02-07":["初二","春節初二"],
+ "2027-02-08":["初三","春節初三"],"2027-02-09":["補假","春節補假"],"2027-02-10":["補假","春節補假"],
+ "2027-02-28":["228","和平紀念日"],"2027-03-01":["補假","228 補假"]};
+const NOFINE_MONTHS=["2027-02"]; /* 這些月份的項目過期不罰（過年回家） */
+function noFine(day){return NOFINE_MONTHS.includes(day.slice(0,7));}
+function graceOf(t){const f=freqOf(t).split("·")[0];return f in GRACE?GRACE[f]:null;}
+function latePrice(t){return Math.round((EFFORT[t]||1)*BASE*MULT);}
+function skipPrice(t){return Math.round((EFFORT[t]||1)*BASE);}
+
+/* ---------- 本機記憶 ---------- */
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+const INJ=(window.__INJECT&&typeof window.__INJECT==="object")?window.__INJECT:{};
+let me=MEMBERS.includes(INJ.me)?INJ.me:(MEMBERS.includes(lsGet("sg_me"))?lsGet("sg_me"):null);
+let filterWho=MEMBERS.includes(INJ.me)?INJ.me:((lsGet("sg_who")==="all"||MEMBERS.includes(lsGet("sg_who")))?lsGet("sg_who"):"all");
+let curView=["cal","list","jobs","stats","money"].includes(lsGet("sg_view"))?lsGet("sg_view"):"cal";
+let curMonth=null, selDate=null, listFilter="all";
+let db=null, checks={}, moves={}, deals={}, settles={}, spends={}, journal={}, EFF={};
+
+function pad(n){return String(n).padStart(2,"0");}
+function iso(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
+function addDays(d,n){const dt=new Date(d+"T00:00:00");dt.setDate(dt.getDate()+n);return iso(dt);}
+function fmt(d){const dt=new Date(d+"T00:00:00");return (dt.getMonth()+1)+"/"+dt.getDate()+"（"+WD[dt.getDay()]+"）";}
+function money(n){return "$"+Number(n).toLocaleString("en-US");}
+const TODAY=iso(new Date());
+(function(){const tm=TODAY.slice(0,7);curMonth=MONTHS.includes(tm)?tm:MONTHS[0];if(MONTHS.includes(tm))selDate=TODAY;})();
+
+function ownerKey(o){return o.startsWith("四人輪")?"rot":o;}
+function ownerLabel(o){return o.startsWith("四人輪")?o.replace("四人輪：","輪·"):o;}
+function ownerName(o){return o.startsWith("四人輪")?o.split("：")[1]:o;}
+function keyOf(d,t,o){return d+"|"+t+"|"+o;}
+function docId(k){return encodeURIComponent(k).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%/g,"~").slice(0,180);}
+function freqOf(t){return FREQ[t]||"";}
+function isHi(t){const f=freqOf(t);return HIFREQ.some(h=>f.indexOf(h)===0);}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+const NEXT={}, PREV={}, ITEM={};
+(function(){const by={};Object.keys(EVENTS).sort().forEach(d=>EVENTS[d].forEach(e=>{const k=keyOf(d,e[1],e[2]);ITEM[k]={d0:d,e:e};(by[e[1]]=by[e[1]]||[]).push(k);}));
+  Object.values(by).forEach(list=>list.forEach((k,i)=>{NEXT[k]=i+1<list.length?list[i+1].split("|")[0]:null;PREV[k]=i>0?list[i-1].split("|")[0]:null;}));})();
+
+/* ---------- 代工 ---------- */
+function dealOf(key){return deals[docId(key)]||null;}
+function activeDeal(key){const d=dealOf(key);return d&&(d.status==="pending"||d.status==="accepted")?d:null;}
+function acceptedDoer(key){const d=dealOf(key);return d&&d.status==="accepted"?d.doer:null;}
+function canRespond(d){return d&&d.status==="pending"&&me&&(d.open?me!==d.payer:d.turn===me);}
+function canWithdraw(d){return d&&d.status==="pending"&&me&&d.last===me;}
+
+/* ---------- 實際排程 ---------- */
+function buildEff(){
+  EFF={};
+  const put=(d,x)=>{(EFF[d]=EFF[d]||[]).push(x);};
+  Object.keys(EVENTS).forEach(d=>EVENTS[d].forEach(e=>{
+    const key=keyOf(d,e[1],e[2]); const m=moves[key];
+    if(AUTO_FROM&&d<AUTO_FROM&&!(m&&m.to&&m.to>=AUTO_FROM)) return; /* 正式開始日之前的項目不顯示 */
+    if(m&&m.skip) put(d,{d0:d,e:e,key:key,skip:true});
+    else if(m&&m.to){ put(m.to,{d0:d,e:e,key:key,moved:true}); put(d,{d0:d,e:e,key:key,ghost:true,to:m.to}); }
+    else put(d,{d0:d,e:e,key:key});
+  }));
+}
+function counts(x){return !x.ghost&&!x.skip;}
+function isDone(x){return !!checks[x.key];}
+function started(d){return !AUTO_FROM||d>=AUTO_FROM;} /* 正式開始日之前的項目不算逾期、不算進完成率 */
+function isOver(day,x){return counts(x)&&day<TODAY&&!isDone(x)&&started(day);}
+/* 逾期狀態：grace 寬限中、late 已超過寬限（今晚罰）、plain 只標逾期 */
+function lateInfo(day,x){
+  if(!isOver(day,x)) return null;
+  if(noFine(day)) return {kind:"nofine"};
+  const g=graceOf(x.e[1]); if(g===null) return {kind:"plain"};
+  const dl=addDays(day,g);
+  if(dl>=TODAY) return {kind:"grace",dl:dl};
+  if(AUTO_FROM) return {kind:"late",dl:dl};
+  return {kind:"plain"};
+}
+function effDays(m){return Object.keys(EFF).filter(d=>d.slice(0,7)===m).sort();}
+function isOwner(x,who){return who==="all"||ownerName(x.e[2])===who;}
+function shows(x,who){return isOwner(x,who)||acceptedDoer(x.key)===who;}
+function entries(d,who){return (EFF[d]||[]).filter(x=>shows(x,who));}
+
+/* 完成率：分母＝自己負責的（固定）；代做另外加分 */
+function progress(who,days){
+  let t=0,dn=0,ov=0,bonus=0;
+  days.forEach(d=>{ if(d>TODAY||!started(d)) return;
+    (EFF[d]||[]).forEach(x=>{ if(!counts(x)) return;
+      if(isOwner(x,who)){ t++; if(isDone(x)) dn++; else if(isOver(d,x)) ov++; }
+      if(who!=="all"&&acceptedDoer(x.key)===who&&isDone(x)) bonus++;
+    });
+  });
+  return {t:t,d:dn,ov:ov,bonus:bonus,pct:t?Math.round(dn/t*100):0};
+}
+
+/* ---------- 任務列 ---------- */
+function dealLine(x){
+  const d=dealOf(x.key); if(!d) return null;
+  const el=document.createElement("span"); el.className="dealline";
+  const owner=ownerName(x.e[2]);
+  if(d.status==="accepted"){el.classList.add("acc");el.textContent="💰 "+d.doer+" 代做 · "+owner+" 付 "+money(d.price);}
+  else if(d.status==="pending"){
+    if(d.open){el.classList.add("open");el.textContent="📣 開放代工 "+money(d.price)+" · 誰都可以接";}
+    else{el.classList.add("wait");el.textContent="⏳ "+(d.last===d.payer?d.payer+" 請 "+d.doer:d.doer+" 想幫做")+" "+money(d.price)+" · 等"+d.turn+"回覆";}
+  }else if(d.status==="declined"){el.classList.add("no");el.textContent="✗ "+d.by+" 婉拒了 "+money(d.price)+" 的代工";}
+  else return null;
+  return el;
+}
+function taskRow(day,x){
+  const [emoji,task,owner,area]=x.e;
+  const row=document.createElement("div");
+  const mid=document.createElement("div"); mid.className="tmid";
+  const nm=document.createElement("div"); nm.className="tname"; nm.textContent=emoji+" "+task;
+  const meta=document.createElement("div"); meta.className="tmeta";
+  const s1=document.createElement("span"); s1.textContent=area+(freqOf(task)?" · "+freqOf(task):""); meta.appendChild(s1);
+  mid.appendChild(nm); mid.appendChild(meta);
+  const doer=acceptedDoer(x.key);
+  const ow=document.createElement("span"); ow.className="owner";
+  if(doer&&!x.ghost){ow.setAttribute("data-o",doer);ow.textContent=doer+"代";}
+  else{ow.setAttribute("data-o",ownerKey(owner));ow.textContent=ownerLabel(owner);}
+
+  if(x.ghost||x.skip){
+    row.className="task "+(x.ghost?"ghost":"skipped");
+    const gi=document.createElement("span"); gi.className="gicon"; gi.textContent=x.ghost?"↪":"⤼";
+    const m=moves[x.key]||{};
+    const s2=document.createElement("span"); s2.className="movedtag";
+    s2.textContent=x.ghost?"已改到 "+fmt(x.to):(m.auto?"逾期罰款 · "+(m.payer||"")+" 付 "+money(m.amount||0):"已跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0));
+    if(m.auto&&!x.ghost) s2.style.color="var(--over)";
+    meta.appendChild(s2);
+    const ub=document.createElement("button"); ub.className="linkbtn"; ub.textContent=x.ghost?"取消改期":"復原";
+    ub.onclick=x.ghost?()=>setMove(x.key,null):()=>confirmBox("復原跳過？","會退回 "+(m.payer||"")+" 的罰款 "+money(m.amount||0)+"，這一項要照常做。","確定復原",()=>setMove(x.key,null));
+    row.appendChild(gi); row.appendChild(mid); row.appendChild(ow); if(!(m.auto&&!x.ghost)) row.appendChild(ub);
+    return row;
+  }
+  const done=isDone(x); const over=isOver(day,x);
+  row.className="task"+(done?" done":"")+(over&&!noFine(day)?" over":"");
+  const cb=document.createElement("button"); cb.className="cb"+(done?" done":""); cb.textContent="✓";
+  cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+task);
+  cb.onclick=()=>toggle(x.key,!done);
+  if(x.moved){const s3=document.createElement("span");s3.className="movedtag";s3.textContent="從 "+fmt(x.d0)+" 改來";meta.appendChild(s3);}
+  if(over){const li=lateInfo(day,x);const s2=document.createElement("span");
+    if(li&&li.kind==="grace"){s2.className="gracetag";s2.textContent="寬限中 · "+fmt(li.dl)+" 前做完免罰";}
+    else if(li&&li.kind==="late"){s2.className="overtag";s2.textContent="已過寬限 · 今晚自動罰 "+money(latePrice(task));}
+    else if(li&&li.kind==="nofine"){s2.className="nofinetag";s2.textContent="過年回家 · 免罰";}
+    else{s2.className="overtag";s2.textContent="逾期";}
+    meta.appendChild(s2);}
+  const dl=dealLine(x); if(dl) mid.appendChild(dl);
+  row.appendChild(cb); row.appendChild(mid); row.appendChild(ow);
+  if(!done){const mb=document.createElement("button");mb.className="more";mb.innerHTML="改期<br>代工";mb.setAttribute("aria-label","改期或代工："+task);
+    mb.onclick=()=>openSheet(day,x); row.appendChild(mb);}
+  addSwipe(row,()=>toggle(x.key,!checks[x.key]));
+  return row;
+}
+function dayCard(d,shown,all,markToday){
+  const dt=new Date(d+"T00:00:00"); const dow=dt.getDay();
+  const real=all.filter(counts); const doneN=real.filter(isDone).length;
+  const el=document.createElement("div"); el.className="day"+(d===TODAY&&markToday?" today":"");
+  const head=document.createElement("div"); head.className="dhead";
+  const full=real.length>0&&doneN===real.length;
+  head.innerHTML='<span class="dnum">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span>'+
+    '<span class="ddow'+((dow===0||dow===6)?" we":"")+'">週'+WD[dow]+'</span>'+
+    (d===TODAY?'<span class="dtoday">今天</span>':'')+(HOLIDAYS[d]?'<span class="hol">🎌 '+HOLIDAYS[d][1]+'</span>':'')+
+    '<span class="dprog'+(full?" done":"")+'">'+(real.length?doneN+'/'+real.length+(full?' ✓':''):'—')+'</span>';
+  el.appendChild(head);
+  shown.forEach(x=>el.appendChild(taskRow(d,x)));
+  return el;
+}
+function addSwipe(row,cb){
+  let x0=null,y0=null,moved=false;
+  row.addEventListener("touchstart",ev=>{x0=ev.touches[0].clientX;y0=ev.touches[0].clientY;moved=false;},{passive:true});
+  row.addEventListener("touchmove",ev=>{if(x0===null)return;const dx=ev.touches[0].clientX-x0,dy=ev.touches[0].clientY-y0;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)moved=true;},{passive:true});
+  row.addEventListener("touchend",()=>{if(moved)cb();x0=null;});
+}
+
+/* ---------- 底部選單 共用 ---------- */
+function closeSheet(){document.getElementById("sheetroot").innerHTML="";}
+function newSheet(title,subtitle){
+  const root=document.getElementById("sheetroot"); root.innerHTML="";
+  const bg=document.createElement("div"); bg.className="sheetbg"; bg.onclick=ev=>{if(ev.target===bg)closeSheet();};
+  const sh=document.createElement("div"); sh.className="sheet"; sh.setAttribute("role","dialog");
+  const h=document.createElement("h3"); h.textContent=title; sh.appendChild(h);
+  if(subtitle){const sub=document.createElement("div");sub.className="ssub";sub.textContent=subtitle;sh.appendChild(sub);}
+  bg.appendChild(sh); root.appendChild(bg);
+  return sh;
+}
+function addCancel(sh,label){const cc=document.createElement("button");cc.className="scancel";cc.textContent=label||"取消";cc.onclick=closeSheet;sh.appendChild(cc);}
+function section(sh,text){const t=document.createElement("div");t.className="ssec";t.textContent=text;sh.appendChild(t);}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeSheet();});
+
+function confirmBox(title,text,okLabel,onOk){
+  const sh=newSheet(title,text);
+  const b=document.createElement("button"); b.className="sgo"; b.textContent=okLabel; b.onclick=()=>{closeSheet();onOk();};
+  sh.appendChild(b); addCancel(sh);
+}
+
+/* 金額選擇器 */
+function pricePicker(sh,initial,onChange){
+  const wrap=document.createElement("div"); wrap.className="pchips";
+  let val=initial||null;
+  const inp=document.createElement("input"); inp.className="pin"; inp.type="number"; inp.inputMode="numeric"; inp.min="1"; inp.step="10"; inp.placeholder="自訂金額"; inp.id="pricein";
+  const chips=PRICES.map(p=>{const c=document.createElement("button");c.className="pchip";c.textContent="+"+p;c.onclick=()=>{val=p;inp.value="";sync();};wrap.appendChild(c);return [p,c];});
+  inp.oninput=()=>{const v=Math.round(Number(inp.value));val=v>0&&v<=100000?v:null;sync();};
+  wrap.appendChild(inp); sh.appendChild(wrap);
+  function sync(){chips.forEach(([p,c])=>c.classList.toggle("on",val===p&&!inp.value));onChange(val);}
+  if(val&&!PRICES.includes(val)) inp.value=val;
+  sync();
+}
+/* 人選擇器 */
+function personPicker(sh,list,onChange){
+  const wrap=document.createElement("div"); wrap.className="pchips"; let val=null;
+  const bs=list.map(([v,label])=>{const c=document.createElement("button");c.className="pchip";c.setAttribute("data-p",v);c.textContent=label;
+    c.onclick=()=>{val=v;bs.forEach(b=>b.classList.toggle("on",b===c));onChange(val);};wrap.appendChild(c);return c;});
+  sh.appendChild(wrap);
+}
+
+/* ---------- 我是誰 ---------- */
+function updateMeBtn(){const b=document.getElementById("mebtn");
+  if(me){b.textContent="我："+me;b.setAttribute("data-o",me);}else{b.textContent="我是誰？";b.removeAttribute("data-o");}}
+function pickMe(then){
+  const sh=newSheet("這支手機是誰的？","選好之後，這支手機打開就會先看你的項目。代工出價、接受都用這個名字。");
+  MEMBERS.forEach(m=>{const b=document.createElement("button");b.className="sopt";
+    b.innerHTML='<span style="color:'+COLOR[m]+'">'+m+'</span><small>'+(m===me?"目前":"")+'</small>';
+    b.onclick=()=>{
+      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(then)then();};
+      if(me&&me!==m){closeSheet();confirmBox("確定換人？","這支手機目前是 "+me+"，要改成 "+m+" 嗎？","改成 "+m,apply);}
+      else{closeSheet();apply();}
+    };
+    sh.appendChild(b);});
+  addCancel(sh);
+}
+document.getElementById("mebtn").onclick=()=>pickMe();
+function needMe(then){if(me)return true;pickMe(then);return false;}
+
+/* ---------- 項目選單：改期＋代工 ---------- */
+function openSheet(day,x){
+  const owner=ownerName(x.e[2]);
+  const limit=NEXT[x.key];
+  const sh=newSheet(x.e[0]+" "+x.e[1],"原本 "+fmt(x.d0)+" · "+ownerLabel(x.e[2])+(limit?" · 下一次 "+fmt(limit):""));
+  /* 代工區 */
+  const d=dealOf(x.key);
+  section(sh,"💰 代工");
+  if(d&&d.status!=="declined"){
+    const box=document.createElement("div"); box.className="dealbox";
+    if(d.status==="accepted") box.innerHTML="<b>"+esc(d.doer)+"</b> 代做，完成後 "+esc(d.payer)+" 付 <b>"+money(d.price)+"</b>";
+    else if(d.open) box.innerHTML=esc(d.payer)+" 開放代工 <b>"+money(d.price)+"</b>，誰都可以接";
+    else box.innerHTML=esc(d.last)+" 出價 <b>"+money(d.price)+"</b>，等 "+esc(d.turn)+" 回覆";
+    sh.appendChild(box);
+    if(canRespond(d)){
+      const b1=document.createElement("button");b1.className="sgo";b1.textContent="接受 "+money(d.price);b1.onclick=()=>{respond(d,"accept");closeSheet();};sh.appendChild(b1);
+      const b2=document.createElement("button");b2.className="sopt";b2.innerHTML="<span>回價</span><small>提出新的金額</small>";b2.onclick=()=>counterSheet(d);sh.appendChild(b2);
+      if(!d.open){const b3=document.createElement("button");b3.className="sopt skip";b3.innerHTML="<span>拒絕</span><small></small>";b3.onclick=()=>{respond(d,"decline");closeSheet();};sh.appendChild(b3);}
+    }
+    if(canWithdraw(d)){const b=document.createElement("button");b.className="sopt undo";b.innerHTML="<span>收回出價</span><small></small>";b.onclick=()=>{removeDeal(d);closeSheet();};sh.appendChild(b);}
+    if(d.status==="accepted"&&me&&(me===d.doer||me===d.payer)){
+      const b=document.createElement("button");b.className="sopt undo";
+      b.innerHTML=me===d.doer?"<span>還給 "+esc(d.payer)+"</span><small>不代做了</small>":"<span>收回代工</span><small>改回自己做</small>";
+      b.onclick=()=>{closeSheet();confirmBox("取消代工？","這一項會回到 "+d.payer+" 身上，不會記帳。","確定取消",()=>removeDeal(d));};
+      sh.appendChild(b);
+    }
+  }else if(!me){
+    const b=document.createElement("button");b.className="sopt";b.innerHTML="<span>先設定我是誰</span><small>才能出價</small>";b.onclick=()=>pickMe(()=>openSheet(day,x));sh.appendChild(b);
+  }else if(me===owner){
+    /* 發包 */
+    let target=null, price=null;
+    const lbl=document.createElement("div");lbl.className="srange";lbl.style.margin="0 2px 6px";lbl.textContent="請誰做？";sh.appendChild(lbl);
+    personPicker(sh,MEMBERS.filter(m=>m!==me).map(m=>[m,m]).concat([["all","所有人"]]),v=>{target=v;upd();});
+    const lbl2=document.createElement("div");lbl2.className="srange";lbl2.style.margin="0 2px 6px";lbl2.textContent="付多少？";sh.appendChild(lbl2);
+    const go=document.createElement("button");go.className="sgo";go.textContent="送出代工請求";
+    pricePicker(sh,null,v=>{price=v;upd();});
+    function upd(){go.disabled=!(target&&price);}
+    go.onclick=()=>{createDeal(x.key,{payer:me,doer:target==="all"?null:target,open:target==="all",turn:target==="all"?"others":target,price:price});closeSheet();};
+    sh.appendChild(go); upd();
+  }else{
+    /* 接案 */
+    let price=null;
+    const lbl=document.createElement("div");lbl.className="srange";lbl.style.margin="0 2px 6px";lbl.textContent="我幫 "+owner+" 做，向他收：";sh.appendChild(lbl);
+    const go=document.createElement("button");go.className="sgo";go.textContent="向 "+owner+" 出價";
+    pricePicker(sh,null,v=>{price=v;go.disabled=!price;});
+    go.onclick=()=>{createDeal(x.key,{payer:owner,doer:me,open:false,turn:owner,price:price});closeSheet();};
+    go.disabled=true; sh.appendChild(go);
+  }
+  /* 改期區 */
+  section(sh,"📅 改期");
+  const base=day>TODAY?day:TODAY;
+  const maxD=limit?addDays(limit,-1):END;
+  const half=isHalf(x.e[1]); const price=skipPrice(x.e[1]); const busy=activeDeal(x.key);
+  const li=lateInfo(day,x);
+  if(li&&li.kind==="grace"){const nt=document.createElement("div");nt.className="snote";nt.style.color="var(--todayline)";nt.style.background="var(--today)";
+    nt.textContent="已逾期，寬限到 "+fmt(li.dl)+"。之前做完不罰；主動跳過付 "+money(price)+"；放著不管會被自動罰 "+money(latePrice(x.e[1]))+"。";sh.appendChild(nt);}
+  const canSkip=!half&&!busy;
+  function doSkip(){closeSheet();confirmBox("跳過這次要付 "+money(price),ownerName(x.e[2])+" 會欠"+FUND+" "+money(price)+"。找人代做可能比較划算。","確定跳過，付 "+money(price),()=>setMove(x.key,{skip:true}));}
+  if(addDays(base,1)>maxD){const nt=document.createElement("div");nt.className="snote";
+    nt.textContent="下一次（"+fmt(limit)+"）已經到了，往後改會撞在一起，只能跳過（付 "+money(price)+"）或找人代做。";sh.appendChild(nt);}
+  const atToday=base===TODAY;
+  [[atToday?"明天":"隔天",1],[atToday?"後天":"隔兩天",2],["延一週",7]].forEach(([name,n])=>{
+    const to=addDays(base,n); const ok=to<=maxD; const asSkip=!ok&&n===7&&limit&&canSkip;
+    const b=document.createElement("button"); b.className="sopt"; b.disabled=!ok&&!asSkip;
+    const l=document.createElement("span"); l.textContent=name;
+    const r=document.createElement("small"); r.textContent=ok?fmt(to):asSkip?"＝跳過這次，付 "+money(price):"會碰到下一次";
+    b.appendChild(l); b.appendChild(r);
+    b.onclick=()=>{if(asSkip){doSkip();return;} setMove(x.key,{to:to});closeSheet();};
+    sh.appendChild(b);
+  });
+  const prev=PREV[x.key];
+  let minD=TODAY; if(prev&&addDays(prev,1)>minD) minD=addDays(prev,1);
+  const pk=document.createElement("div"); pk.className="spick";
+  const lb=document.createElement("label"); lb.setAttribute("for","pickdate"); lb.textContent="選日期";
+  const inp=document.createElement("input"); inp.type="date"; inp.id="pickdate"; inp.min=minD; inp.max=maxD;
+  const go=document.createElement("button"); go.textContent="改到這天";
+  if(minD>maxD){inp.disabled=true;go.disabled=true;}
+  go.onclick=()=>{const v=inp.value; if(!v||v<minD||v>maxD){inp.focus();return;}
+    if(v===x.d0) setMove(x.key,null); else setMove(x.key,{to:v}); closeSheet();};
+  pk.appendChild(lb); pk.appendChild(inp); pk.appendChild(go); sh.appendChild(pk);
+  const rg=document.createElement("div"); rg.className="srange";
+  rg.textContent=minD>maxD?"沒有可以改的日期":"可選 "+fmt(minD)+" ～ "+fmt(maxD)+"（可提前）"; sh.appendChild(rg);
+  if(canSkip){
+    const sk=document.createElement("button"); sk.className="sopt skip";
+    sk.innerHTML='<span>跳過這次</span><small>付 '+money(price)+' 給'+FUND+'</small>';
+    sk.onclick=doSkip; sh.appendChild(sk);
+  }else{
+    const nt=document.createElement("div"); nt.className="srange";
+    nt.textContent=half?"半年一次的項目不能跳過，可以改期或找人代做。":"有代工進行中，要先取消代工才能跳過。";
+    sh.appendChild(nt);
+  }
+  if(x.moved){const ud=document.createElement("button");ud.className="sopt undo";
+    ud.innerHTML='<span>取消改期</span><small>回到 '+fmt(x.d0)+'</small>';
+    ud.onclick=()=>{setMove(x.key,null);closeSheet();}; sh.appendChild(ud);}
+  addCancel(sh);
+}
+function counterSheet(d){
+  const it=ITEM[d.key];
+  const sh=newSheet("回價："+it.e[0]+" "+it.e[1],"目前 "+money(d.price)+"，你想要多少？");
+  let price=null;
+  const go=document.createElement("button");go.className="sgo";go.textContent="送出回價";go.disabled=true;
+  pricePicker(sh,null,v=>{price=v;go.disabled=!price||price===d.price;});
+  go.onclick=()=>{respond(d,"counter",price);closeSheet();};
+  sh.appendChild(go); addCancel(sh);
+}
+
+/* ---------- 流水帳（只增不刪） ---------- */
+function logJ(kind,detail,amount,extra){
+  const id="j"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+  const j=Object.assign({kind:kind,detail:detail,amount:amount||0,at:new Date().toISOString(),by:me||"未設定"},extra||{});
+  journal[id]=j;
+  if(db) db.doc("journal/"+id).set(j).catch(()=>{});
+}
+function itemLabel(key){const it=ITEM[key];if(!it)return key;const day=moves[key]&&moves[key].to?moves[key].to:it.d0;return it.e[1]+"（"+fmt(day)+"）";}
+
+/* ---------- 代工寫入 ---------- */
+function writeDeal(d){deals[d.id]=d;buildEff();renderAll(false);
+  if(db) db.doc("deals/"+d.id).set(d).catch(()=>{});}
+function removeDeal(d){
+  if(d.status==="accepted") logJ("取消代工",d.doer+" 不代做 "+itemLabel(d.key)+"（原本 "+d.payer+" 付 "+money(d.price)+"）",0);
+  delete deals[d.id];buildEff();renderAll(false);
+  if(db) db.doc("deals/"+d.id).delete().catch(()=>{});}
+function createDeal(key,o){
+  const d=Object.assign({id:docId(key),key:key,status:"pending",last:me,by:me,at:new Date().toISOString()},o);
+  writeDeal(d);
+}
+function respond(d,action,price){
+  const n=Object.assign({},d,{at:new Date().toISOString(),by:me});
+  if(action==="accept"){n.status="accepted";if(n.open){n.doer=me;n.open=false;}n.turn=null;
+    logJ("代工成交",n.doer+" 接下 "+itemLabel(n.key)+"，做完後 "+n.payer+" 付 "+money(n.price),0);}
+  else if(action==="counter"){
+    if(n.open){n.doer=me;n.open=false;}
+    n.price=price; n.last=me; n.turn=(me===n.payer)?n.doer:n.payer;
+  }else if(action==="decline"){n.status="declined";n.last=me;n.turn=null;}
+  writeDeal(n);
+}
+
+/* ---------- 待回覆 ---------- */
+function inboxItems(){
+  const out=[];
+  Object.values(deals).forEach(d=>{
+    if(!ITEM[d.key]) return;
+    if(canRespond(d)) out.push({d:d,kind:"respond"});
+    else if(d.status==="declined"&&me&&d.by!==me&&(d.payer===me||d.doer===me)) out.push({d:d,kind:"declined"});
+  });
+  return out.sort((a,b)=>a.d.key<b.d.key?-1:1);
+}
+function reqCard(d,kind){
+  const it=ITEM[d.key];
+  const r=document.createElement("div"); r.className="req";
+  const t=document.createElement("div"); t.className="rt"; t.textContent=it.e[0]+" "+itemLabel(d.key);
+  const s2=document.createElement("div"); s2.className="rs";
+  if(kind==="declined") s2.textContent=d.by+" 婉拒了你 "+money(d.price)+" 的代工";
+  else if(d.open) s2.textContent=d.payer+" 開放代工，誰接都可以";
+  else if(d.last===d.payer) s2.textContent=d.payer+" 想請你代做";
+  else s2.textContent=d.doer+" 想幫你做";
+  const p=document.createElement("div"); p.className="rp";
+  p.textContent=money(d.price)+(kind==="respond"?(me===d.payer?" · 你付":" · 你收"):"");
+  r.appendChild(t); r.appendChild(s2); r.appendChild(p);
+  const bs=document.createElement("div"); bs.className="rbtns";
+  if(kind==="declined"){
+    const ok=document.createElement("button");ok.textContent="知道了";ok.onclick=()=>removeDeal(d);bs.appendChild(ok);
+  }else{
+    const a=document.createElement("button");a.className="yes";a.textContent="接受";a.onclick=()=>respond(d,"accept");
+    const c=document.createElement("button");c.textContent="回價";c.onclick=()=>counterSheet(d);
+    bs.appendChild(a); bs.appendChild(c);
+    if(!d.open){const n=document.createElement("button");n.className="no";n.textContent="拒絕";n.onclick=()=>respond(d,"decline");bs.appendChild(n);}
+  }
+  r.appendChild(bs); return r;
+}
+function renderInbox(){
+  const box=document.getElementById("inbox"); box.innerHTML="";
+  const items=inboxItems();
+  const tb=document.querySelector('#tabs .tbtn[data-v="jobs"]');
+  tb.innerHTML="🤝 接單"+(items.length?'<span class="badge">'+items.length+'</span>':'');
+  if(!items.length||(curView!=="cal"&&curView!=="list")) return;
+  const b=document.createElement("button"); b.className="nbar";
+  b.textContent="🔔 有 "+items.length+" 件等你回覆，去接單 →";
+  b.onclick=()=>{setView("jobs");window.scrollTo(0,0);renderAll(true);};
+  box.appendChild(b);
+}
+function dayOfKey(key){const it=ITEM[key];return moves[key]&&moves[key].to?moves[key].to:it.d0;}
+function jobsSection(box,title,sub,els,empty){
+  const c=document.createElement("div"); c.className="jcard";
+  const h=document.createElement("h3"); h.textContent=title; c.appendChild(h);
+  if(sub){const s2=document.createElement("div");s2.className="h3sub";s2.textContent=sub;c.appendChild(s2);}
+  if(!els.length){const e=document.createElement("div");e.className="jempty";e.textContent=empty;c.appendChild(e);}
+  els.forEach(e=>c.appendChild(e)); box.appendChild(c);
+}
+let openDone={mine:false,out:false};
+function doneFold(els,which,label){
+  if(!els.length) return [];
+  const t=document.createElement("button"); t.className="fold";
+  t.textContent=(openDone[which]?"▾ ":"▸ ")+label+" "+els.length+" 筆";
+  t.onclick=()=>{openDone[which]=!openDone[which];renderJobs();};
+  return [t].concat(openDone[which]?els:[]);
+}
+function renderJobs(){
+  const box=document.getElementById("jobs"); box.innerHTML="";
+  if(!me){
+    const c=document.createElement("div"); c.className="jcard";
+    c.innerHTML='<h3>先設定這支手機是誰</h3><div class="h3sub">接單、出價都要知道你是誰。</div>';
+    const b=document.createElement("button"); b.className="sgo"; b.textContent="設定我是誰"; b.onclick=()=>pickMe();
+    c.appendChild(b); box.appendChild(c); return;
+  }
+  // 1. 等我回覆
+  jobsSection(box,"🔔 等我回覆","別人請你做、想幫你做、開放給大家的代工",
+    inboxItems().map(({d,kind})=>reqCard(d,kind)),"目前沒有要你回覆的");
+  // 2. 我接下的工作
+  const mine=Object.values(deals).filter(d=>d.status==="accepted"&&d.doer===me&&ITEM[d.key]).sort((a,b)=>dayOfKey(a.key)<dayOfKey(b.key)?-1:1);
+  const els2=mine.map(d=>{
+    const it=ITEM[d.key]; const done=!!checks[d.key]; const day=dayOfKey(d.key);
+    const r=document.createElement("div"); r.className="jrow"+(done?" done":"")+(!done&&day<TODAY?" over":"");
+    const cb=document.createElement("button"); cb.className="cb"+(done?" done":""); cb.textContent="✓";
+    cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+it.e[1]); cb.onclick=()=>toggle(d.key,!done);
+    const m=document.createElement("div"); m.className="tmid";
+    const n=document.createElement("div"); n.className="tname"; n.textContent=it.e[0]+" "+it.e[1];
+    const t=document.createElement("div"); t.className="tmeta"; t.textContent=fmt(day)+" · 幫 "+d.payer+" 做"+(done?" · 已完成，已記帳":"");
+    m.appendChild(n); m.appendChild(t);
+    const p=document.createElement("span"); p.className="jprice"; p.textContent="+"+money(d.price);
+    r.appendChild(cb); r.appendChild(m); r.appendChild(p); return r;
+  });
+  const act2=els2.filter((e,i)=>!checks[mine[i].key]), done2=els2.filter((e,i)=>!!checks[mine[i].key]);
+  jobsSection(box,"🧹 我接下的工作","做完在這裡打勾，錢會自動記進帳本",act2.concat(doneFold(done2,"mine","已完成")),"目前沒有要做的代工");
+  // 3. 我發出的
+  const out=Object.values(deals).filter(d=>ITEM[d.key]&&(
+    (d.status==="pending"&&d.last===me)||(d.status==="accepted"&&d.payer===me))).sort((a,b)=>dayOfKey(a.key)<dayOfKey(b.key)?-1:1);
+  const els3=out.map(d=>{
+    const it=ITEM[d.key];
+    const r=document.createElement("div"); r.className="jrow";
+    const m=document.createElement("div"); m.className="tmid";
+    const n=document.createElement("div"); n.className="tname"; n.textContent=it.e[0]+" "+itemLabel(d.key);
+    const t=document.createElement("div"); t.className="tmeta";
+    if(d.status==="accepted") t.textContent=d.doer+" 代做中"+(checks[d.key]?" · 已完成":"")+" · 你付 "+money(d.price);
+    else if(d.open) t.textContent="開放代工 "+money(d.price)+" · 等人接";
+    else t.textContent="出價 "+money(d.price)+" · 等 "+d.turn+" 回覆";
+    m.appendChild(n); m.appendChild(t); r.appendChild(m);
+    if(d.status==="pending"){const b=document.createElement("button");b.className="linkbtn";b.textContent="收回";b.onclick=()=>removeDeal(d);r.appendChild(b);}
+    return r;
+  });
+  const fin=out.map(d=>d.status==="accepted"&&!!checks[d.key]);
+  const act3=els3.filter((e,i)=>!fin[i]), done3=els3.filter((e,i)=>fin[i]);
+  jobsSection(box,"📤 我發出的","你請別人做、或你想幫別人做的",act3.concat(doneFold(done3,"out","已完成")),"目前沒有進行中的代工");
+}
+
+/* ---------- 月曆 ---------- */
+function renderCal(){
+  document.getElementById("caldow").innerHTML=WD.map((w,i)=>'<div class="cdow'+((i===0||i===6)?" we":"")+'">'+w+'</div>').join("");
+  const cells=document.getElementById("calcells"); cells.innerHTML="";
+  const [y,m]=curMonth.split("-").map(Number);
+  const startDow=new Date(y,m-1,1).getDay(); const dim=new Date(y,m,0).getDate();
+  for(let i=0;i<startDow;i++){const c=document.createElement("div");c.className="cell out";cells.appendChild(c);}
+  for(let day=1;day<=dim;day++){
+    const d=y+"-"+pad(m)+"-"+pad(day);
+    const real=entries(d,filterWho).filter(counts);
+    const anyOver=!noFine(d)&&real.some(x=>isOver(d,x));
+    const allDone=real.length>0&&real.every(isDone);
+    const c=document.createElement("div");
+    c.className="cell"+(real.length===0?" allzero":"")+(d===TODAY?" today":"")+(d===selDate?" sel":"")+(anyOver?" over":"")+(HOLIDAYS[d]?" holi":"");
+    let dots=""; real.slice(0,8).forEach(x=>{const dr=acceptedDoer(x.key);dots+='<span class="dot'+(isDone(x)?" done":"")+'" data-o="'+(dr||ownerKey(x.e[2]))+'"></span>';});
+    c.innerHTML='<span class="cn">'+day+'</span>'+(HOLIDAYS[d]?'<span class="hl">'+HOLIDAYS[d][0]+'</span>':'')+(allDone?'<span class="alldone">✓</span>':'')+'<div class="dots">'+dots+'</div>';
+    c.onclick=()=>{selDate=d;renderCal();};
+    cells.appendChild(c);
+  }
+  const box=document.getElementById("detail"); box.innerHTML="";
+  if(!selDate||selDate.slice(0,7)!==curMonth){box.innerHTML='<div class="empty">點一個日期看當天項目</div>';return;}
+  const all=entries(selDate,filterWho);
+  if(!all.length){box.innerHTML='<div class="empty">'+(HOLIDAYS[selDate]?'🎌 '+HOLIDAYS[selDate][1]+' · ':'')+'這天沒有項目</div>';return;}
+  box.appendChild(dayCard(selDate,all,all,false));
+}
+
+/* ---------- 清單 ---------- */
+function renderList(scrollToday){
+  const box=document.getElementById("list"); box.innerHTML="";
+  const days=effDays(curMonth); const who=filterWho;
+  const p=progress(who,days);
+  const label=who==="all"?"全家":who; const mlabel=Number(curMonth.slice(5))+"月";
+  const card=document.createElement("div"); card.className="pcard";
+  const sub=p.t===0?"到今天為止還沒有到期的項目":"截至今天該做 "+p.t+" 項，已完成 "+p.d+" 項"+(p.ov?"，<b>逾期 "+p.ov+" 項</b>":"");
+  card.innerHTML='<div class="ptitle"><span style="color:'+COLOR[who]+'">'+label+'</span><span>· '+mlabel+'進度</span>'+
+    (p.bonus?'<span class="bonus">代做 +'+p.bonus+'</span>':'')+
+    '<span class="pp" style="color:'+COLOR[who]+'">'+(p.t?p.pct+'%':'—')+'</span></div>'+
+    '<div class="pbar"><i style="width:'+p.pct+'%;background:'+COLOR[who]+'"></i></div>'+
+    '<div class="psub">'+sub+'</div>';
+  box.appendChild(card);
+  let nTodo=0,nOver=0,nAll=0;
+  days.forEach(d=>entries(d,who).forEach(x=>{if(!counts(x))return;nAll++;if(!isDone(x))nTodo++;if(isOver(d,x))nOver++;}));
+  const fb=document.createElement("div"); fb.className="lfilter";
+  fb.innerHTML='<button class="lfb'+(listFilter==="all"?" on":"")+'" data-f="all">全部 '+nAll+'</button>'+
+    '<button class="lfb'+(listFilter==="todo"?" on":"")+'" data-f="todo">待辦 '+nTodo+'</button>'+
+    '<button class="lfb ov'+(listFilter==="over"?" on":"")+'" data-f="over">逾期 '+nOver+'</button>';
+  fb.addEventListener("click",ev=>{const b=ev.target.closest(".lfb");if(!b)return;listFilter=b.getAttribute("data-f");renderList(listFilter==="all");});
+  box.appendChild(fb);
+  let shown=0;
+  days.forEach(d=>{
+    const all=entries(d,who); if(!all.length) return;
+    let items=all;
+    if(listFilter==="todo") items=all.filter(x=>counts(x)&&!isDone(x));
+    else if(listFilter==="over") items=all.filter(x=>isOver(d,x));
+    if(!items.length) return;
+    shown++; box.appendChild(dayCard(d,items,all,true));
+  });
+  if(!shown){const em=document.createElement("div");em.className="empty";
+    em.textContent=listFilter==="over"?"沒有逾期 👍":listFilter==="todo"?"這個月都做完了 🎉":"這個月沒有項目";box.appendChild(em);}
+  if(scrollToday){window.scrollTo(0,0);const t=box.querySelector(".day.today");
+    if(t&&t.getBoundingClientRect().top>window.innerHeight*0.7)t.scrollIntoView({block:"center"});}
+}
+
+/* ---------- 統計 ---------- */
+function statCard(title,subtitle,days){
+  const card=document.createElement("div"); card.className="statcard";
+  let h='<h3>'+title+'</h3><div class="h3sub">'+subtitle+'</div>';
+  ["all"].concat(MEMBERS).forEach(m=>{
+    const p=progress(m,days);
+    h+='<div class="srow"><span class="sname" data-o="'+m+'">'+(m==="all"?"全家":m)+'</span>'+
+      '<span class="sbar"><i style="width:'+p.pct+'%;background:'+COLOR[m]+'"></i></span>'+
+      '<span class="spct">'+(p.t?p.d+'/'+p.t+'（'+p.pct+'%）':'還沒有到期的')+(p.bonus?'<span class="bonus">代做+'+p.bonus+'</span>':'')+'</span></div>';
+  });
+  card.innerHTML=h; return card;
+}
+function renderStats(){
+  const box=document.getElementById("stats"); box.innerHTML="";
+  const mlabel=Number(curMonth.slice(5))+"月";
+  box.appendChild(statCard("📊 "+mlabel+"完成率","算"+mlabel+"1號到今天該做的項目",effDays(curMonth)));
+  box.appendChild(statCard("📈 三個月累計","12/1 到今天該做的項目",Object.keys(EFF)));
+}
+
+/* ---------- 帳本 ---------- */
+function ledger(){
+  const owe={}; MEMBERS.forEach(a=>{owe[a]={};MEMBERS.forEach(b=>owe[a][b]=0);});
+  const fundOwe={}; MEMBERS.forEach(m=>fundOwe[m]=0);
+  let fundIn=0, fundOut=0;
+  Object.values(deals).forEach(d=>{ if(d.status==="accepted"&&d.doer&&checks[d.key]&&ITEM[d.key]) owe[d.payer][d.doer]+=d.price; });
+  Object.keys(moves).forEach(k=>{const m=moves[k]; if(m.skip&&m.payer&&MEMBERS.includes(m.payer)) fundOwe[m.payer]+=m.amount||0;});
+  Object.values(settles).forEach(st=>{
+    if(!MEMBERS.includes(st.from)) return;
+    if(st.to===FUND){fundOwe[st.from]-=st.amount;fundIn+=st.amount;}
+    else if(MEMBERS.includes(st.to)) owe[st.from][st.to]-=st.amount;
+  });
+  Object.values(spends).forEach(sp=>{fundOut+=sp.amount;});
+  const pairs=[];
+  for(let i=0;i<MEMBERS.length;i++)for(let j=i+1;j<MEMBERS.length;j++){
+    const a=MEMBERS[i],b=MEMBERS[j]; const x=owe[a][b]-owe[b][a];
+    if(x>0) pairs.push({from:a,to:b,amount:x}); else if(x<0) pairs.push({from:b,to:a,amount:-x});
+  }
+  const net={}; MEMBERS.forEach(m=>net[m]=0);
+  pairs.forEach(p=>{net[p.from]-=p.amount;net[p.to]+=p.amount;});
+  const unpaid=MEMBERS.reduce((t,m)=>t+Math.max(0,fundOwe[m]),0);
+  return {pairs:pairs,net:net,fundOwe:fundOwe,cash:fundIn-fundOut,unpaid:unpaid,fundIn:fundIn,fundOut:fundOut};
+}
+function mcard(box,title,sub){const c=document.createElement("div");c.className="mcard";
+  c.innerHTML='<h3>'+title+'</h3>'+(sub?'<div class="h3sub">'+sub+'</div>':'');box.appendChild(c);return c;}
+function stamp(isoStr){const d=new Date(isoStr);if(isNaN(d))return "";return (d.getMonth()+1)+"/"+d.getDate()+" "+pad(d.getHours())+":"+pad(d.getMinutes());}
+let journalShow=10, journalMonth="";
+function renderMoney(){
+  const box=document.getElementById("money"); box.innerHTML="";
+  const L=ledger();
+  // 撲滿
+  const c0=mcard(box,"🐷 "+FUND,"跳過要付的罰款放這裡，大家一起用");
+  const fb=document.createElement("div"); fb.className="fund";
+  fb.innerHTML='<div><div class="flab">撲滿裡現在有</div><div class="fcash">'+money(L.cash)+'</div></div>'+
+    '<div><div class="flab">還沒投入的罰款</div><div class="fdue">'+money(L.unpaid)+'</div></div>';
+  c0.appendChild(fb);
+  const sb=document.createElement("button"); sb.className="setbtn wide"; sb.textContent="從撲滿支出"; sb.disabled=L.cash<=0;
+  sb.onclick=spendSheet; c0.appendChild(sb);
+  // 誰欠誰
+  const c2=mcard(box,"🤝 誰欠誰","代工做完（打勾）才記帳 · 現金給完按按鈕歸零");
+  let any=false;
+  L.pairs.forEach(p=>{any=true;const r=document.createElement("div");r.className="mrow";
+    const t=document.createElement("span");t.className="owe";
+    t.innerHTML='<b style="color:'+COLOR[p.from]+'">'+p.from+'</b> 欠 <b style="color:'+COLOR[p.to]+'">'+p.to+'</b> <b>'+money(p.amount)+'</b>';
+    const b=document.createElement("button");b.className="setbtn";b.textContent="結清";
+    b.onclick=()=>confirmBox("確定結清？",p.from+" 已經付給 "+p.to+" "+money(p.amount)+" 了嗎？","已付，結清",()=>addSettle(p));
+    r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
+  MEMBERS.forEach(m=>{const v=L.fundOwe[m]; if(v<=0) return; any=true;
+    const r=document.createElement("div");r.className="mrow";
+    const t=document.createElement("span");t.className="owe";
+    t.innerHTML='<b style="color:'+COLOR[m]+'">'+m+'</b> 欠🐷撲滿 <b>'+money(v)+'</b>';
+    const b=document.createElement("button");b.className="setbtn";b.textContent="已投入";
+    b.onclick=()=>confirmBox("投入撲滿？",m+" 已經把 "+money(v)+" 放進"+FUND+"了嗎？","已投入",()=>addSettle({from:m,to:FUND,amount:v}));
+    r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
+  if(!any){const e=document.createElement("div");e.className="jempty";e.textContent="目前沒有欠款";c2.appendChild(e);}
+  // 每個人
+  const c1=mcard(box,"👤 每個人","代工收支：正數＝別人欠他，負數＝他欠別人");
+  MEMBERS.forEach(m=>{const v=L.net[m];const f=Math.max(0,L.fundOwe[m]);const r=document.createElement("div");r.className="mrow";
+    r.innerHTML='<span class="mname" data-o="'+m+'">'+m+'</span>'+(f?'<span class="mfund">欠撲滿 '+money(f)+'</span>':'')+
+      '<span class="mamt '+(v>0?"pos":v<0?"neg":"zero")+'">'+(v>0?"+":v<0?"−":"")+money(Math.abs(v))+'</span>';
+    c1.appendChild(r);});
+  // 流水帳
+  const c3=mcard(box,"🧾 流水帳","只增不刪 · 每月一頁，最新的在上面");
+  const ym=a=>{const d=new Date(a);return isNaN(d)?"":d.getFullYear()+"-"+pad(d.getMonth()+1);};
+  const all=Object.values(journal).filter(j=>j&&j.at).sort((a,b)=>a.at<b.at?1:-1);
+  const months=Array.from(new Set([TODAY.slice(0,7)].concat(all.map(j=>ym(j.at)).filter(Boolean)))).sort().reverse();
+  if(!months.includes(journalMonth)) journalMonth=months[0];
+  const bar=document.createElement("div"); bar.className="jbar";
+  const sel=document.createElement("select"); sel.id="jmonth"; sel.setAttribute("aria-label","選月份");
+  months.forEach(m=>{const o=document.createElement("option");o.value=m;o.textContent=Number(m.slice(0,4))+" 年 "+Number(m.slice(5))+" 月";if(m===journalMonth)o.selected=true;sel.appendChild(o);});
+  sel.onchange=()=>{journalMonth=sel.value;journalShow=10;renderMoney();};
+  const tip=document.createElement("span"); tip.className="jtip"; tip.textContent="完整紀錄在 Google 試算表";
+  bar.appendChild(sel); bar.appendChild(tip); c3.appendChild(bar);
+  const js=all.filter(j=>ym(j.at)===journalMonth);
+  if(!js.length){const e=document.createElement("div");e.className="jempty";e.textContent="這個月還沒有紀錄";c3.appendChild(e);}
+  js.slice(0,journalShow).forEach(j=>{
+    const r=document.createElement("div"); r.className="jl";
+    const top=document.createElement("div"); top.className="jl1";
+    const k=document.createElement("span"); k.className="jk"+(/撤銷|取消/.test(j.kind)?" rev":/罰款/.test(j.kind)?" pen":/支出/.test(j.kind)?" out":""); k.textContent=j.kind;
+    const a=document.createElement("span"); a.className="ja";
+    a.textContent=j.amount?((j.amount<0?"−":"")+money(Math.abs(j.amount))):"";
+    top.appendChild(k); top.appendChild(a);
+    const dt=document.createElement("div"); dt.className="jd"; dt.textContent=j.detail||"";
+    const who=document.createElement("div"); who.className="jw"; who.textContent=stamp(j.at)+" · 操作："+(j.by||"");
+    r.appendChild(top); r.appendChild(dt); r.appendChild(who); c3.appendChild(r);
+  });
+  if(js.length>journalShow){const mb=document.createElement("button");mb.className="setbtn wide";mb.textContent="顯示更多（這個月還有 "+(js.length-journalShow)+" 筆）";
+    mb.onclick=()=>{journalShow+=10;renderMoney();};c3.appendChild(mb);}
+  // 價目表
+  const c4=mcard(box,"📋 跳過價目表","主動跳過＝費力係數 × "+money(BASE)+" · 過了寬限被系統罰＝"+MULT+" 倍 · 半年項目不能跳過");
+  const groups={};
+  Object.keys(EFFORT).forEach(t=>{ if(isHalf(t)) return; const p=skipPrice(t); (groups[p]=groups[p]||[]).push(t); });
+  Object.keys(groups).map(Number).sort((a,b)=>a-b).forEach(p=>{
+    const r=document.createElement("div"); r.className="mrow";
+    const t=document.createElement("span"); t.className="ptxt"; t.textContent=groups[p].join("、");
+    const a=document.createElement("span"); a.className="mamt"; a.innerHTML=money(p)+'<span class="latep">逾期 '+money(Math.round(p*MULT))+'</span>';
+    r.appendChild(t); r.appendChild(a); c4.appendChild(r);
+  });
+}
+function spendSheet(){
+  const L=ledger();
+  const sh=newSheet("從"+FUND+"支出","撲滿裡有 "+money(L.cash));
+  const a=document.createElement("input"); a.className="pin"; a.style.width="100%"; a.type="number"; a.inputMode="numeric"; a.placeholder="金額"; a.id="spendamt";
+  const n=document.createElement("input"); n.className="pin"; n.style.width="100%"; n.style.marginTop="8px"; n.type="text"; n.maxLength=30; n.placeholder="用途（例：買清潔劑、聚餐）"; n.id="spendnote";
+  const go=document.createElement("button"); go.className="sgo"; go.style.marginTop="10px"; go.textContent="記一筆支出"; go.disabled=true;
+  const msg=document.createElement("div"); msg.className="srange";
+  function upd(){const v=Math.round(Number(a.value));const okv=v>0&&v<=L.cash&&n.value.trim().length>0;go.disabled=!okv;
+    msg.textContent=v>L.cash?"超過撲滿裡的錢":"";}
+  a.oninput=upd; n.oninput=upd;
+  go.onclick=()=>{const v=Math.round(Number(a.value)); const note=n.value.trim().slice(0,30);
+    const id="p"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+    const sp={amount:v,note:note,at:new Date().toISOString(),by:me||"未設定"};
+    spends[id]=sp; logJ("撲滿支出",note+"（"+(me||"未設定")+" 經手）",-v); closeSheet(); renderAll(false);
+    if(db) db.doc("spends/"+id).set(sp).catch(()=>{});};
+  sh.appendChild(a); sh.appendChild(n); sh.appendChild(msg); sh.appendChild(go); addCancel(sh);
+}
+function addSettle(p){
+  const id="s"+Date.now()+"_"+Math.floor(Math.random()*1e6);
+  const st={from:p.from,to:p.to,amount:p.amount,at:new Date().toISOString(),by:me||"未設定"};
+  settles[id]=st;
+  if(p.to===FUND) logJ("投入撲滿",p.from+" 把罰款放進"+FUND,p.amount,{from:p.from,to:FUND});
+  else logJ("結清",p.from+" 付給 "+p.to+" 現金",p.amount,{from:p.from,to:p.to});
+  renderAll(false);
+  if(db) db.doc("settles/"+id).set(st).catch(()=>{});
+}
+
+/* ---------- 寫入 ---------- */
+function renderAll(scroll){
+  renderInbox();
+  if(curView==="cal")renderCal();
+  else if(curView==="list")renderList(!!scroll);
+  else if(curView==="jobs")renderJobs();
+  else if(curView==="stats")renderStats();
+  else renderMoney();
+}
+function toggle(key,val){
+  const ad=dealOf(key);
+  if(ad&&ad.status==="accepted"&&!!checks[key]!==val){
+    if(val) logJ("代工完成",ad.doer+" 完成 "+itemLabel(key)+"："+ad.payer+" → "+ad.doer,ad.price,{from:ad.payer,to:ad.doer});
+    else logJ("撤銷完成",itemLabel(key)+" 取消打勾，退回 "+ad.payer+" → "+ad.doer,-ad.price,{from:ad.payer,to:ad.doer});
+  }
+  checks[key]=val; renderAll(false);
+  if(db){const ref=db.doc("checks/"+docId(key));
+    if(val)ref.set({key:key,done:true,by:me||"",at:new Date().toISOString()}).catch(()=>{});else ref.delete().catch(()=>{});}
+}
+function setMove(key,val){
+  const old=moves[key];
+  if(old&&old.skip&&!(val&&val.skip)) logJ("撤銷跳過",old.payer+" 復原 "+itemLabel(key)+"，退回罰款",-(old.amount||0),{from:old.payer,to:FUND});
+  if(val&&val.skip&&!(old&&old.skip)){
+    const it=ITEM[key]; val=Object.assign({},val,{payer:ownerName(it.e[2]),amount:skipPrice(it.e[1])});
+    logJ("跳過罰款",val.payer+" 跳過 "+itemLabel(key)+"，付給"+FUND,val.amount,{from:val.payer,to:FUND});
+  }
+  if(val) moves[key]=val; else delete moves[key];
+  buildEff(); renderAll(false);
+  if(db){const ref=db.doc("moves/"+docId(key));
+    if(val) ref.set(Object.assign({key:key,at:new Date().toISOString()},val)).catch(()=>{}); else ref.delete().catch(()=>{});}
+}
+
+/* ---------- 切換＋記住 ---------- */
+const views=["cal","list","jobs","stats","money"];
+function setView(v){
+  curView=v; lsSet("sg_view",v);
+  document.querySelectorAll("#tabs .tbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-v")===v));
+  views.forEach(x=>document.getElementById(x).classList.toggle("hide",x!==v));
+  document.getElementById("who").classList.toggle("hide",v==="money"||v==="jobs");
+  document.getElementById("mnav").classList.toggle("hide",v==="money"||v==="jobs");
+}
+function setWho(w){
+  filterWho=w; lsSet("sg_who",w);
+  document.querySelectorAll("#who .chip").forEach(c=>c.classList.toggle("on",c.getAttribute("data-w")===w));
+  const box=document.getElementById("who"), on=box.querySelector(".chip.on");
+  if(on){const r=on.offsetLeft+on.offsetWidth-box.clientWidth; box.scrollLeft=Math.max(0,r+8>0&&on.offsetLeft>box.scrollLeft+box.clientWidth-on.offsetWidth?r+8:Math.min(box.scrollLeft,on.offsetLeft));}
+}
+document.getElementById("tabs").addEventListener("click",ev=>{
+  const b=ev.target.closest(".tbtn");if(!b)return;
+  setView(b.getAttribute("data-v")); window.scrollTo(0,0); renderAll(true);
+});
+document.getElementById("who").addEventListener("click",ev=>{
+  const b=ev.target.closest(".chip");if(!b)return; setWho(b.getAttribute("data-w")); renderAll(true);
+});
+function setMonth(m,scroll){curMonth=m;document.querySelectorAll("#mnav .mbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-m")===m));renderAll(scroll);}
+document.getElementById("mnav").addEventListener("click",ev=>{const b=ev.target.closest(".mbtn");if(!b)return;setMonth(b.getAttribute("data-m"),true);});
+document.getElementById("todaybtn").addEventListener("click",()=>{
+  const tm=TODAY.slice(0,7); if(!MONTHS.includes(tm)) return;
+  selDate=TODAY; if(curView==="list") listFilter="all";
+  if(curView==="stats"||curView==="money") setView("cal");
+  setMonth(tm,true);
+});
+buildEff(); updateMeBtn(); setWho(filterWho); setView(curView);
+setMonth(curMonth,true);
+
+/* ---------- 同步：Google 試算表 ---------- */
+const statusEl=document.getElementById("status");
+let PASS=INJ.k||lsGet("sg_pass")||""; let NEEDPASS=false;
+const L={}; let queue=Promise.resolve(), pending=0, writeSeq=0, lastData=null;
+function gcall(req){
+  const body=Object.assign({pass:PASS},req);
+  if(window.google&&google.script&&google.script.run) /* 在 Apps Script 網頁裡 */
+    return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(body));
+  if(!window.__API) return Promise.reject(new Error("NOGAS"));
+  /* 網頁 App（GitHub Pages）：text/plain 避免跨網域預檢 */
+  return fetch(window.__API,{method:"POST",body:JSON.stringify(body),redirect:"follow"})
+    .then(r=>r.json()).then(j=>{ if(j&&j.ok) return j.data; throw new Error((j&&j.error)||"BADRESP"); });
+}
+function snapOf(map){const docs=Object.keys(map||{}).map(id=>({id:id,exists:true,data:()=>map[id],metadata:{fromCache:false,hasPendingWrites:false}}));
+  return {docs:docs,size:docs.length,empty:!docs.length,docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}};}
+function applyState(st){
+  lastData=st;
+  AUTO_FROM=typeof st.autoFrom==="string"?st.autoFrom:"";
+  if(st.price){ if(st.price.base>0) BASE=st.price.base; if(st.price.mult>0) MULT=st.price.mult;
+    Object.keys(st.price.effort||{}).forEach(t=>{ if(t in EFFORT) EFFORT[t]=st.price.effort[t]; }); }
+  ["checks","moves","deals","settles","spends"].forEach(c=>(L[c]||[]).forEach(f=>f(snapOf(st.colls[c]))));
+  (L.journal||[]).forEach(f=>f(snapOf(st.journal)));
+  statusEl.className="status hide";
+}
+function onErr(e){
+  const m=String(e&&e.message||e);
+  if(/PASS/.test(m)&&!/NOPASS/.test(m)){showPass("密碼不對，再試一次");return;}
+  if(/NOPASS/.test(m)){showPass("試算表「設定」分頁還沒設定家用密碼");return;}
+  statusEl.textContent="連不上 Google，稍後自動重試";statusEl.className="status";
+}
+function push(req){
+  pending++; const mySeq=++writeSeq;
+  queue=queue.then(()=>gcall(req)).then(st=>{pending--; if(mySeq===writeSeq) applyState(st);})
+    .catch(e=>{pending--; onErr(e);});
+  return queue;
+}
+function poll(){
+  if(NEEDPASS||pending) return;
+  const seqAt=writeSeq;
+  gcall({op:"load"}).then(st=>{ if(!pending&&seqAt===writeSeq) applyState(st); }).catch(onErr);
+}
+db={
+  collection(c){return {onSnapshot(next,err){(L[c]=L[c]||[]).push(next); if(lastData){ next(snapOf(c==="journal"?lastData.journal:lastData.colls[c])); } return ()=>{};}};},
+  doc(p){const parts=p.split("/"),c=parts[0],id=parts[1];
+    return {set:d=>c==="journal"?push({op:"journal",id:id,data:d}):push({op:"set",coll:c,id:id,data:d}),
+            delete:()=>push({op:"del",coll:c,id:id})};}
+};
+/* 訂閱（沿用原本的處理） */
+db.collection("checks").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();if(d&&d.key&&d.done)next[d.key]=true;});
+  checks=next;renderAll(false);});
+db.collection("moves").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();if(!d||!d.key)return;
+    if(d.skip)next[d.key]={skip:true,auto:!!d.auto,payer:MEMBERS.includes(d.payer)?d.payer:ownerName((ITEM[d.key]||{e:[0,0,""]}).e[2]),amount:Math.max(0,Math.round(Number(d.amount))||0)};
+    else if(typeof d.to==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.to))next[d.key]={to:d.to};});
+  moves=next;buildEff();renderAll(false);});
+db.collection("deals").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();
+    if(!d||!d.key||!ITEM[d.key]||!MEMBERS.includes(d.payer)) return;
+    if(d.doer!==null&&d.doer!==undefined&&!MEMBERS.includes(d.doer)) return;
+    const price=Math.round(Number(d.price)); if(!(price>0)) return;
+    next[doc.id]=Object.assign({},d,{id:doc.id,price:price});});
+  deals=next;buildEff();renderAll(false);});
+db.collection("settles").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();const a=Math.round(Number(d&&d.amount));
+    if(d&&MEMBERS.includes(d.from)&&(MEMBERS.includes(d.to)||d.to===FUND)&&a>0)next[doc.id]=Object.assign({},d,{amount:a});});
+  settles=next;renderAll(false);});
+db.collection("spends").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();const a=Math.round(Number(d&&d.amount));
+    if(d&&a>0)next[doc.id]={amount:a,note:String(d.note||"").slice(0,30),at:String(d.at||""),by:String(d.by||"")};});
+  spends=next;renderAll(false);});
+db.collection("journal").onSnapshot(snap=>{
+  const next={};snap.docs.forEach(doc=>{const d=doc.data();if(!d||!d.at)return;
+    next[doc.id]={kind:String(d.kind||""),detail:String(d.detail||""),amount:Number(d.amount)||0,at:String(d.at),by:String(d.by||"")};});
+  journal=next;if(curView==="money")renderMoney();});
+
+/* 家用密碼 */
+function showPass(msg){
+  NEEDPASS=true; const pw=document.getElementById("passwall"); pw.classList.remove("hide");
+  document.getElementById("passmsg").textContent=msg||"";
+  const inp=document.getElementById("passin"); inp.value=""; setTimeout(()=>inp.focus(),50);
+}
+document.getElementById("passform").addEventListener("submit",ev=>{
+  ev.preventDefault();
+  const v=document.getElementById("passin").value.trim(); if(!v) return;
+  PASS=v; document.getElementById("passmsg").textContent="確認中…";
+  gcall({op:"load"}).then(st=>{NEEDPASS=false;lsSet("sg_pass",PASS);document.getElementById("passwall").classList.add("hide");applyState(st);})
+    .catch(e=>{PASS="";onErr(e);});
+});
+gcall({op:"load"}).then(st=>{NEEDPASS=false;applyState(st);}).catch(onErr);
+setInterval(()=>{ if(document.visibilityState==="visible") poll(); },window.__POLLMS||15000);
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") poll(); });
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
+</script>
+</body>
+</html>
