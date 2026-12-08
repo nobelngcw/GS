@@ -47,7 +47,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 </style>
 </head>
 <body>
-<script>window.__API="https://script.google.com/macros/s/AKfycbwljaHyjvbJy1li4IKaKThG3oU7jS3cQqs32yagjJvhq9vfpv6DeXqQzpQrWO36mIhftQ/exec";(function(){var q=new URLSearchParams(location.search);window.__INJECT={me:q.get('me')||''};})();</script>
+<script>window.__API="https://script.google.com/macros/s/AKfycbwljaHyjvbJy1li4IKaKThG3oU7jS3cQqs32yagjJvhq9vfpv6DeXqQzpQrWO36mIhftQ/exec";window.__OS_APP_ID="";(function(){var q=new URLSearchParams(location.search);window.__INJECT={me:q.get('me')||''};})();</script>
 <style>
 #passwall{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
 #passwall form{width:100%;max-width:340px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px 20px;text-align:center}
@@ -57,6 +57,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 #passwall button{width:100%;height:46px;margin-top:10px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-family:var(--font);font-size:.95rem;font-weight:800;cursor:pointer}
 #passmsg{font-size:.78rem;color:var(--over);min-height:1.2em;margin-top:10px}
 </style>
+<style>
+.pushcard{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:10px 12px;border-radius:14px;background:var(--today);border:1px solid var(--todayline);font-size:.8rem;line-height:1.35}
+.pushcard span{flex:1}
+.pushcard #pushbtn{border:none;border-radius:10px;background:var(--accent);color:#fff;font-family:var(--font);font-weight:800;font-size:.8rem;padding:8px 12px;cursor:pointer}
+.pushcard #pushx{border:none;background:none;color:var(--muted);font-size:.9rem;cursor:pointer;padding:4px}
+#installbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;background:var(--card);border:1.5px solid var(--accent);border-radius:16px;padding:14px 40px 14px 14px;box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.85rem;line-height:1.5}
+#installbar b{color:var(--accent)}
+#installbar .ix{position:absolute;top:8px;right:10px;border:none;background:none;color:var(--muted);font-size:1rem;cursor:pointer}
+#installbar .arrow{display:block;text-align:center;font-size:1.3rem;margin-top:4px;color:var(--accent)}
+.shareic{display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em}
+</style>
+<div id="installbar" class="hide" role="dialog" aria-label="加入主畫面"></div>
 <div id="passwall" class="hide"><form id="passform" autocomplete="off">
   <h2>🏠 時光屋家務</h2><p>輸入家用密碼（只要輸入一次）</p>
   <label for="passin" class="hide">家用密碼</label>
@@ -108,6 +120,8 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
     <button class="todaybtn" id="todaybtn" style="margin-left:0">今天</button>
   </div>
   <div id="status" class="status hide">連線中…</div>
+  <div id="pushcard" class="pushcard hide"><span>🔔 <b>開啟通知</b>：每天提醒你今天的家務、有人找你代工也會通知</span>
+    <button id="pushbtn" type="button">開啟</button><button id="pushx" type="button" aria-label="關閉">✕</button></div>
   <div class="tabs" id="tabs">
     <button class="tbtn on" data-v="cal">🗓️ 月曆</button>
     <button class="tbtn" data-v="list">📋 清單</button>
@@ -591,7 +605,7 @@ function pickMe(then){
   MEMBERS.forEach(m=>{const b=document.createElement("button");b.className="sopt";
     b.innerHTML='<span style="color:'+COLOR[m]+'">'+m+'</span><small>'+(m===me?"目前":"")+'</small>';
     b.onclick=()=>{
-      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(then)then();};
+      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();if(then)then();};
       if(me&&me!==m){closeSheet();confirmBox("確定換人？","這支手機目前是 "+me+"，要改成 "+m+" 嗎？","改成 "+m,apply);}
       else{closeSheet();apply();}
     };
@@ -1211,6 +1225,58 @@ document.getElementById("passform").addEventListener("submit",ev=>{
 gcall({op:"load"}).then(st=>{NEEDPASS=false;applyState(st);}).catch(onErr);
 setInterval(()=>{ if(document.visibilityState==="visible") poll(); },window.__POLLMS||15000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") poll(); });
+</script>
+
+<script>
+/* ---------- 網頁 App：加入主畫面提示、手機通知（只在 GitHub 版生效） ---------- */
+const IS_APP=!!window.__API;
+const STANDALONE=(window.navigator.standalone===true)||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const BASE_PATH=location.pathname.replace(/[^\/]*$/,"");
+const SHARE_SVG='<svg class="shareic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8"/></svg>';
+function ssGet(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+function ssSet(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function setupInstallBar(){
+  if(!IS_APP||STANDALONE||ssGet("sg_installx")) return;
+  const bar=document.getElementById("installbar");
+  bar.innerHTML=(IS_IOS
+    ? '📲 <b>把時光屋放到主畫面</b>，之後點圖示就能用、也能收通知：<br>1. 點下方的 '+SHARE_SVG+'（分享）<br>2. 往下找「<b>加入主畫面</b>」<br>3. 按右上角「<b>新增</b>」<span class="arrow">↓</span>'
+    : '📲 <b>把時光屋放到主畫面</b>：打開瀏覽器選單，選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。')
+    +'<button class="ix" type="button" aria-label="關閉">✕</button>';
+  bar.querySelector(".ix").onclick=()=>{bar.classList.add("hide");ssSet("sg_installx","1");};
+  bar.classList.remove("hide");
+}
+const OS_ID=window.__OS_APP_ID||"";
+let OS=null, osStarted=false;
+function osInit(){
+  if(!IS_APP||!OS_ID||osStarted) return; osStarted=true;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  OneSignalDeferred.push(async function(sdk){
+    try{
+      await sdk.init({appId:OS_ID,serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",
+        serviceWorkerParam:{scope:BASE_PATH+"push/onesignal/"}});
+      OS=sdk; pushLogin();
+    }catch(e){}
+    updatePushCard();
+  });
+  const s=document.createElement("script"); s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js"; s.defer=true;
+  document.head.appendChild(s);
+}
+function pushPerm(){ try{ return (typeof Notification!=="undefined")?Notification.permission:"unsupported"; }catch(e){ return "unsupported"; } }
+function pushLogin(){ if(OS&&me){ try{ OS.login(me); }catch(e){} } updatePushCard(); }
+function updatePushCard(){
+  const c=document.getElementById("pushcard"); if(!c) return;
+  const show=IS_APP&&OS_ID&&STANDALONE&&pushPerm()==="default"&&!lsGet("sg_pushx");
+  c.classList.toggle("hide",!show);
+  document.getElementById("pushbtn").disabled=!OS;
+}
+document.getElementById("pushbtn").addEventListener("click",()=>{
+  if(!OS) return;
+  if(!me){ pickMe(()=>document.getElementById("pushbtn").click()); return; }
+  OS.Notifications.requestPermission().then(()=>{ pushLogin(); }).catch(()=>{}).then(updatePushCard);
+});
+document.getElementById("pushx").addEventListener("click",()=>{ lsSet("sg_pushx","1"); updatePushCard(); });
+setupInstallBar(); osInit(); updatePushCard();
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
