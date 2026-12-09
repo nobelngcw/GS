@@ -1240,7 +1240,7 @@ function setupInstallBar(){
   if(!IS_APP||STANDALONE||ssGet("sg_installx")) return;
   const bar=document.getElementById("installbar");
   bar.innerHTML=(IS_IOS
-    ? '📲 <b>把時光屋放到主畫面</b>，之後點圖示就能用、也能收通知：<br>1. 點下方的 '+SHARE_SVG+'（分享）<br>2. 往下找「<b>加入主畫面</b>」<br>3. 按右上角「<b>新增</b>」<span class="arrow">↓</span>'
+    ? '📲 <b>把時光屋放到主畫面</b>，之後點圖示就能用、也能收通知：<br>1. 點 '+SHARE_SVG+'（分享）。新版 iPhone 在右下角「<b>•••</b>」裡面<br>2. 往下找「<b>加入主畫面</b>」<br>3. 按「<b>新增</b>」<span class="arrow">↓</span>'
     : '📲 <b>把時光屋放到主畫面</b>：打開瀏覽器選單，選「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」。')
     +'<button class="ix" type="button" aria-label="關閉">✕</button>';
   bar.querySelector(".ix").onclick=()=>{bar.classList.add("hide");ssSet("sg_installx","1");};
