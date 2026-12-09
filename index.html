@@ -15,31 +15,28 @@
 <meta name="theme-color" content="#1a1d21" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* 家務行事曆 v3 · 四人共享 · 月曆/清單/統計 · 人名=顏色 */
 :root{
-  --bg:#f4f2ec; --card:#ffffff; --ink:#23282d; --muted:#8c93a0; --line:#e5e3db;
-  --accent:#2f6d6a; --today:#fff6e6; --todayline:#e8a33d; --over:#d9534f; --over-bg:#fbeaea;
-  --nobel:#2E86AB; --junjun:#D1562F; --hans:#3A7D44; --aiying:#8E44AD; --rot:#6b7280;
-  --nobel-bg:#e9f2f8; --junjun-bg:#fbeae3; --hans-bg:#e8f1ea; --aiying-bg:#f2eaf7; --rot-bg:#eef0f2;
+  --bg:#FAF6EE; --card:#ffffff; --ink:#3b3631; --muted:#9a9184; --line:#ece4d6;
+  --accent:#6E9E86; --accent-bg:#e9f1ec; --gold:#C49A3A; --gold-bg:#fbf3df;
+  --today:#fff6e2; --todayline:#E0A84F; --over:#d0614f; --over-bg:#fbece8;
+  --nobel:#4F8FB5; --junjun:#D27453; --hans:#5E9B67; --aiying:#9D6BB8; --rot:#8a8277;
+  --nobel-bg:#eaf2f7; --junjun-bg:#fbeee8; --hans-bg:#ebf4ec; --aiying-bg:#f3ecf7; --rot-bg:#f1ede6;
   --font:"Noto Sans TC",system-ui,-apple-system,sans-serif;
+  --hand:"LXGW WenKai TC","Noto Sans TC",serif;
+  --shadow:0 1px 2px rgba(80,60,30,.05),0 4px 14px rgba(80,60,30,.05);
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#1a1d21; --card:#252a30; --ink:#e8eaed; --muted:#9aa2ad; --line:#363b42;
-  --accent:#4db6a8; --today:#2e2a1e; --todayline:#e8a33d; --over:#e06b67; --over-bg:#3a2320;
-  --nobel:#4aa3cc; --junjun:#e8774f; --hans:#5aa866; --aiying:#b06fd0; --rot:#9aa2ad;
-  --nobel-bg:#1e3340; --junjun-bg:#3a241c; --hans-bg:#1f3325; --aiying-bg:#2e2139; --rot-bg:#2a2e34;
-  color-scheme:dark;
+  --bg:#1f1d1a; --card:#2a2723; --ink:#ece6dc; --muted:#a59c8f; --line:#3a3630;
+  --accent:#8bbba2; --accent-bg:#26332c; --gold:#d9b25a; --gold-bg:#332b1a;
+  --today:#302a1d; --todayline:#E0A84F; --over:#e27b6a; --over-bg:#3a2420;
+  --nobel:#6aa9cf; --junjun:#e8906f; --hans:#7cb784; --aiying:#b98ad2; --rot:#a59c8f;
+  --nobel-bg:#1f3140; --junjun-bg:#3a261e; --hans-bg:#20322a; --aiying-bg:#2f2338; --rot-bg:#2e2a25;
+  --shadow:none; color-scheme:dark;
 }}
-:root[data-theme="dark"]{
-  --bg:#1a1d21; --card:#252a30; --ink:#e8eaed; --muted:#9aa2ad; --line:#363b42;
-  --accent:#4db6a8; --today:#2e2a1e; --todayline:#e8a33d; --over:#e06b67; --over-bg:#3a2320;
-  --nobel:#4aa3cc; --junjun:#e8774f; --hans:#5aa866; --aiying:#b06fd0; --rot:#9aa2ad;
-  --nobel-bg:#1e3340; --junjun-bg:#3a241c; --hans-bg:#1f3325; --aiying-bg:#2e2139; --rot-bg:#2a2e34;
-  color-scheme:dark;
-}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.4;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
@@ -115,10 +112,11 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 <div class="wrap">
 <header>
   <div class="htop">
-    <h1>🏠 時光屋家務</h1>
+    <h1><span id="hlogo">🏠</span>時光屋家務</h1>
     <button class="mebtn" id="mebtn">我是誰？</button>
     <button class="todaybtn" id="todaybtn" style="margin-left:0">今天</button>
   </div>
+  <div class="slogan" id="slogan"></div>
   <div id="status" class="status hide">連線中…</div>
   <div id="pushcard" class="pushcard hide"><span>🔔 <b>開啟通知</b>：每天提醒你今天的家務、有人找你代工也會通知</span>
     <button id="pushbtn" type="button">開啟</button><button id="pushx" type="button" aria-label="關閉">✕</button></div>
@@ -126,7 +124,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
     <button class="tbtn on" data-v="cal">🗓️ 月曆</button>
     <button class="tbtn" data-v="list">📋 清單</button>
     <button class="tbtn" data-v="jobs">🤝 接單</button>
-    <button class="tbtn" data-v="stats">📊 統計</button>
+    <button class="tbtn" data-v="stats">🎁 獎勵</button>
     <button class="tbtn" data-v="money">💰 帳本</button>
   </div>
   <div class="who" id="who">
@@ -353,7 +351,101 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 <div id="jobs" class="hide"></div>
 <div id="money" class="money hide"></div>
 </div>
+<style>
+/* ===== v3 手帳 × 北歐風 ===== */
+h1,.hand,.mcard h3,.jcard h3,.statcard h3,.pcard .ptitle,.sheet h3,.rw h3{font-family:var(--hand);font-weight:700;letter-spacing:.3px}
+h1{font-size:1.35rem;display:flex;align-items:center;gap:6px}
+h1 img{width:26px;height:26px;border-radius:7px}
+.slogan{font-family:var(--hand);font-size:.8rem;color:var(--accent);margin-top:3px;min-height:1.1em}
+header{background:var(--bg)}
+.tbtn{border-radius:12px;border:1px solid var(--line);font-weight:700}
+.tbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.mbtn.on{background:var(--accent);border-color:var(--accent)}
+.day,.mcard,.jcard,.statcard,.pcard,.calgrid,.rw{border:none;box-shadow:var(--shadow);border-radius:16px}
+.day.today{box-shadow:0 0 0 2px var(--todayline) inset,var(--shadow)}
+.cb{width:34px;height:34px;border-radius:50%;border:2px dashed var(--accent);color:var(--accent);opacity:.9;font-size:1rem;background:var(--accent-bg)}
+.cb:not(.done){color:transparent}
+.cb:not(.done):hover{color:var(--accent)}
+.cb.done{border-style:solid;background:var(--accent);border-color:var(--accent);color:#fff}
+.cb.lock{border:2px solid var(--line);background:var(--card);opacity:.55}
+.cb.lock.done{background:var(--muted);border-color:var(--muted)}
+.ptag{font-weight:700;color:var(--gold)}
+.leavetag{color:var(--accent);font-weight:800}
+.delaytag{color:var(--gold);font-weight:800}
+.lvbar{font-size:.72rem;font-weight:800;color:var(--accent);background:var(--accent-bg);padding:2px 8px;border-radius:9px}
+.cell .lv{position:absolute;bottom:1px;left:2px;font-size:.55rem}
+.sopt.v{border-color:var(--gold);background:var(--gold-bg)}
+.sopt.v small b{color:var(--gold)}
+.sopt.v:disabled{background:var(--card);border-color:var(--line)}
+.toast{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:95;background:#3b3631;color:#fff;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:14px;font-size:.88rem;box-shadow:0 8px 26px rgba(0,0,0,.25);max-width:92vw;animation:tin .18s ease-out}
+.toast button{border:none;background:none;color:#ffd98a;font-family:var(--font);font-weight:800;font-size:.88rem;cursor:pointer;padding:2px 4px}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+/* 身分／密碼 */
+#mewall{position:fixed;inset:0;z-index:99;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto}
+#mewall .box{width:100%;max-width:360px;text-align:center}
+#mewall .logo{width:76px;height:76px;border-radius:20px;box-shadow:var(--shadow);background:#fff}
+#mewall h2{font-family:var(--hand);font-size:1.6rem;margin-top:14px;line-height:1.3}
+#mewall .sub{font-size:.85rem;color:var(--muted);margin:6px 0 20px}
+.mepick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mepick button{height:62px;border-radius:16px;border:none;background:var(--card);box-shadow:var(--shadow);font-family:var(--hand);font-size:1.15rem;font-weight:700;cursor:pointer}
+.pinbox{margin-top:6px}
+.pindots{display:flex;gap:14px;justify-content:center;margin:16px 0 10px}
+.pindots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);display:block}
+.pindots i.on{background:var(--accent)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto}
+.pinpad button{height:56px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow);font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--ink);cursor:pointer}
+.pinpad button.fn{background:none;box-shadow:none;font-size:.85rem;color:var(--muted)}
+.pinmsg{min-height:1.3em;font-size:.82rem;color:var(--over);margin-top:10px}
+.later{margin-top:18px;border:none;background:none;color:var(--muted);font-family:var(--font);font-size:.82rem;cursor:pointer;text-decoration:underline}
+/* 獎勵頁 */
+#stats{margin-top:13px}
+.rw{background:var(--card);padding:15px;margin-bottom:12px}
+.rw h3{font-size:1.02rem}
+.rw .h3sub{font-size:.72rem;color:var(--muted);margin:2px 0 12px}
+.big{font-size:2.1rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+.prov{font-size:.68rem;font-weight:800;color:var(--gold);background:var(--gold-bg);border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.track{position:relative;height:12px;border-radius:7px;background:var(--line);margin:22px 0 30px}
+.track>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent),#9cc3ae)}
+.mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--gold)}
+.mark span{position:absolute;top:22px;left:50%;transform:translateX(-50%);font-size:.62rem;font-weight:800;color:var(--gold);white-space:nowrap}
+.mark em{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);font-size:.6rem;font-style:normal;color:var(--muted);white-space:nowrap}
+.tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tier{border-radius:14px;padding:10px 8px;background:var(--bg);text-align:center;opacity:.55}
+.tier.on{opacity:1;background:var(--gold-bg);box-shadow:0 0 0 1.5px var(--gold) inset}
+.tier .ti{font-size:1.5rem}
+.tier .ta{font-weight:900;color:var(--gold);font-size:1rem}
+.tier .tm{font-size:.62rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.ideas{font-size:.74rem;color:var(--ink);background:var(--bg);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.6}
+.fundrow{display:flex;gap:10px}
+.fundrow>div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
+.fundrow b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.thin{height:6px;border-radius:4px;background:var(--line);margin-top:6px;overflow:hidden}
+.thin i{display:block;height:100%;background:var(--gold)}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.prow:first-of-type{border-top:none}
+.prow .pn{font-family:var(--hand);font-weight:700;width:52px;flex:0 0 auto}
+.prow .pmid{flex:1;min-width:0}
+.prow .pmeta{font-size:.72rem;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.prow .pp{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
+.prow .pp small{display:block;font-size:.62rem;color:var(--muted);font-weight:600}
+.badges{font-size:.8rem;letter-spacing:1px}
+.fame{font-size:.8rem;padding:6px 0;border-top:1px dashed var(--line)}
+.fame:first-of-type{border-top:none}
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vcard{border-radius:14px;padding:11px;background:var(--gold-bg);border:1.5px solid var(--gold);text-align:left}
+.vcard.off{background:var(--bg);border-color:var(--line);opacity:.6}
+.vcard .vn{font-weight:800;font-size:.86rem}
+.vcard .vp{font-weight:900;color:var(--gold);font-size:.95rem;margin-top:2px}
+.vcard .vd{font-size:.66rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.mypts{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
+.mypts b{font-size:1.8rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.hist{font-size:.78rem;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px}
+.hist:first-of-type{border-top:none}
+.hist span:last-child{margin-left:auto;font-weight:800}
+</style>
 <div id="sheetroot"></div>
+<div id="mewall" class="hide"></div>
+<div id="toastroot"></div>
 
 <script>
 const EVENTS = {"2026-12-01": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-02": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-04": [["🌱", "植物澆水", "Nobel", "客廳"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2026-12-05": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2026-12-06": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2026-12-07": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2026-12-09": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2026-12-10": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-11": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2026-12-12": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2026-12-13": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["📺", "電視櫃下方存糧", "Hans", "客廳"], ["📺", "電視櫃上方整理", "君君", "客廳"]], "2026-12-14": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2026-12-16": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-18": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2026-12-19": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "Nobel", "客廳"]], "2026-12-20": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["👟", "鞋櫃清潔+整理", "Nobel", "客廳"]], "2026-12-21": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2026-12-22": [["🌱", "植物澆水", "Nobel", "客廳"]], "2026-12-23": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2026-12-25": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2026-12-26": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2026-12-27": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🔑", "鑰匙區清潔+雜物", "君君", "客廳"]], "2026-12-28": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2026-12-30": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2026-12-31": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-01": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-02": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-01-03": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🪟", "門窗擦拭", "艾穎", "客廳"]], "2027-01-04": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-01-06": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-01-08": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-01-09": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-01-10": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["🔥", "灶台深清+抽油煙機", "Hans", "廚房"]], "2027-01-11": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-01-12": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-13": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-01-15": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-16": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "君君", "客廳"]], "2027-01-17": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🚰", "洗手台底櫥櫃整理", "Nobel", "廚房"]], "2027-01-18": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-01-20": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-01-21": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-01-22": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-01-23": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-01-24": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🔪", "磨刀", "Hans", "廚房"]], "2027-01-25": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-01-27": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-01-29": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-01-30": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-01-31": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🥫", "料區整理清潔", "艾穎", "廚房"]], "2027-02-01": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-02-02": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-03": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-02-05": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-02-06": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-02-07": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"]], "2027-02-08": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-02-10": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-02-11": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-12": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-02-13": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "Nobel", "客廳"]], "2027-02-14": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-02-15": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-02-17": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-02-19": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-02-20": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-02-21": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"]], "2027-02-22": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-02-23": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-02-24": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-02-26": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🫧", "洗洗衣機", "艾穎", "陽台"]], "2027-02-27": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-02-28": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-03-01": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-03": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-03-04": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-05": [["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-06": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：君君", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-03-07": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🛋️", "沙發套與抱枕清洗", "君君", "客廳"], ["📦", "倉庫整理", "君君", "廚房"]], "2027-03-08": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-03-10": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-03-12": [["🫧", "洗洗衣機", "艾穎", "陽台"], ["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"]], "2027-03-13": [["🌱", "植物澆水", "Nobel", "客廳"], ["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Hans", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🧸", "玩具汰舊+深度消毒", "君君", "客廳"]], "2027-03-14": [["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"], ["🍷", "酒區整理&酒杯清潔", "Nobel", "廚房"]], "2027-03-15": [["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-16": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-17": [["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]], "2027-03-19": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "艾穎", "廚房"]], "2027-03-20": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：艾穎", "廁所"], ["🍽️", "整理bar台&氣炸鍋桌", "君君", "廚房"]], "2027-03-21": [["☕", "咖啡機清潔", "Hans", "廚房"], ["💧", "洗碗機補鹽&濾水器", "Hans", "廚房"], ["🍿", "飯桌零食整理+清潔", "艾穎", "客廳"], ["🪟", "擦窗口", "艾穎", "陽台"]], "2027-03-22": [["🌱", "植物澆水", "Nobel", "客廳"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-24": [["🤖", "掃地機器人清潔", "艾穎", "廚房"]], "2027-03-25": [["🌱", "植物澆水", "Nobel", "客廳"]], "2027-03-26": [["🫧", "洗洗衣機", "艾穎", "陽台"], ["🗑️", "垃圾分類&倒垃圾", "Nobel", "廚房"]], "2027-03-27": [["🧽", "拖地+洗手台清潔", "Hans", "廚房"], ["🚽", "廁所清潔", "四人輪：Nobel", "廁所"], ["🪜", "樓梯掃+拖", "君君", "客廳"], ["🔥", "烤箱微波擦拭清理", "Hans", "廚房"]], "2027-03-28": [["🌱", "植物澆水", "Nobel", "客廳"], ["☕", "咖啡機清潔", "Nobel", "廚房"], ["🔥", "熱水器桌&上架&櫥櫃", "Nobel", "廚房"]], "2027-03-29": [["🗑️", "垃圾分類&倒垃圾", "Hans", "廚房"], ["🧹", "陽台掃+抹地", "君君", "陽台"]], "2027-03-31": [["🌱", "植物澆水", "Nobel", "客廳"], ["🤖", "掃地機器人清潔", "艾穎", "廚房"], ["🧴", "洗衣精架子整理", "君君", "陽台"]]};
@@ -399,12 +491,18 @@ function skipPrice(t){return Math.round((EFFORT[t]||1)*BASE);}
 /* ---------- 本機記憶 ---------- */
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}}
+function ssSetEarly(k,v){try{sessionStorage.setItem(k,v);}catch(e){}}
+function ssGetEarly(k){try{return sessionStorage.getItem(k);}catch(e){return null;}}
+const IS_APP_EARLY=!!window.__API;
 const INJ=(window.__INJECT&&typeof window.__INJECT==="object")?window.__INJECT:{};
-let me=MEMBERS.includes(INJ.me)?INJ.me:(MEMBERS.includes(lsGet("sg_me"))?lsGet("sg_me"):null);
+let TOKEN=lsGet("sg_tok")||"";
+let me=(MEMBERS.includes(lsGet("sg_me"))&&TOKEN)?lsGet("sg_me"):null;
 let filterWho=MEMBERS.includes(INJ.me)?INJ.me:((lsGet("sg_who")==="all"||MEMBERS.includes(lsGet("sg_who")))?lsGet("sg_who"):"all");
 let curView=["cal","list","jobs","stats","money"].includes(lsGet("sg_view"))?lsGet("sg_view"):"cal";
 let curMonth=null, selDate=null, listFilter="all";
 let db=null, checks={}, moves={}, deals={}, settles={}, spends={}, journal={}, EFF={};
+let checkRec={}, leaves={}, redeems={}, rewards={}, SCORE=null, CFG=null, PINS={};
+const FUND_TRAVEL=()=>(CFG&&CFG.travelName)||"時光旅遊基金";
 
 function pad(n){return String(n).padStart(2,"0");}
 function iso(dt){return dt.getFullYear()+"-"+pad(dt.getMonth()+1)+"-"+pad(dt.getDate());}
@@ -434,6 +532,44 @@ function acceptedDoer(key){const d=dealOf(key);return d&&d.status==="accepted"?d
 function canRespond(d){return d&&d.status==="pending"&&me&&(d.open?me!==d.payer:d.turn===me);}
 function canWithdraw(d){return d&&d.status==="pending"&&me&&d.last===me;}
 
+/* ---------- 誰能打勾、點數、請假 ---------- */
+function respOf(key){const d=dealOf(key);if(d&&d.status==="accepted"&&d.doer)return d.doer;const it=ITEM[key];return it?ownerName(it.e[2]):null;}
+function infoOf(key){return (SCORE&&SCORE.info&&SCORE.info[key])||null;}
+function dayOfIso(a){const d=new Date(a);return isNaN(d)?"":iso(d);}
+function canTick(key){return !!me&&respOf(key)===me;}
+function canUndo(key){const c=checkRec[key];return !!(c&&me&&(!c.by||c.by===me)&&dayOfIso(c.at)===TODAY);}
+function onLeaveDay(who,day){return Object.values(leaves).some(l=>l.who===who&&l.from<=day&&day<=l.to);}
+function leaversOn(day){return MEMBERS.filter(m=>onLeaveDay(m,day));}
+function fmtPts(n){n=Math.round(n*100)/100;return String(n);}
+function myPoints(){return SCORE&&me&&SCORE.people[me]?SCORE.people[me].points:0;}
+function estPts(key){
+  const it=ITEM[key]; if(!it) return 0; const c=EFFORT[it.e[1]]||1; const inf=infoOf(key);
+  if(inf&&inf.delay) return c/2;
+  let full=dayOfKey(key); const d=dealOf(key);
+  if(d&&d.status==="accepted"){const ad=addDays(dayOfIso(d.acceptedAt||d.at)||TODAY,3); if(ad>full) full=ad;}
+  return TODAY<=full?c:c/2;
+}
+let toastTimer=null;
+function toast(text,btn,onBtn,ms){
+  const root=document.getElementById("toastroot"); root.innerHTML="";
+  const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
+  const sp=document.createElement("span"); sp.textContent=text; t.appendChild(sp);
+  if(btn){const b=document.createElement("button");b.textContent=btn;b.onclick=()=>{root.innerHTML="";onBtn();};t.appendChild(b);}
+  root.appendChild(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{root.innerHTML="";},ms||4500);
+}
+function tapTick(key){
+  if(!me){pickMe();return;}
+  const r=respOf(key);
+  if(r!==me){toast("這是 "+r+" 的項目，只有 "+r+" 本人能打勾 🙂");return;}
+  if(!checks[key]){
+    const p=estPts(key); toggle(key,true);
+    toast("✓ 已完成"+(p?"　+"+fmtPts(p)+" 點":""),"復原",()=>{if(canUndo(key)||checks[key]&&!checkRec[key]){toggle(key,false);toast("已取消完成");}});
+    return;
+  }
+  if(canUndo(key)){toggle(key,false);toast("已取消完成");return;}
+  toast("已經過了一天，鎖住囉 🔒 有問題找 Nobel");
+}
+
 /* ---------- 實際排程 ---------- */
 function buildEff(){
   EFF={};
@@ -449,14 +585,16 @@ function buildEff(){
 function counts(x){return !x.ghost&&!x.skip;}
 function isDone(x){return !!checks[x.key];}
 function started(d){return !AUTO_FROM||d>=AUTO_FROM;} /* 正式開始日之前的項目不算逾期、不算進完成率 */
-function isOver(day,x){return counts(x)&&day<TODAY&&!isDone(x)&&started(day);}
+function isOver(day,x){const inf=infoOf(x.key);return counts(x)&&day<TODAY&&!isDone(x)&&started(day)&&!(inf&&inf.leave);}
 /* 逾期狀態：grace 寬限中、late 已超過寬限（今晚罰）、plain 只標逾期 */
 function lateInfo(day,x){
   if(!isOver(day,x)) return null;
+  const inf=infoOf(x.key);
+  if(inf&&inf.leave) return {kind:"leave"};
   if(noFine(day)) return {kind:"nofine"};
   const g=graceOf(x.e[1]); if(g===null) return {kind:"plain"};
-  const dl=addDays(day,g);
-  if(dl>=TODAY) return {kind:"grace",dl:dl};
+  const dl=inf&&inf.dl?inf.dl:addDays(day,g);
+  if(dl>=TODAY) return {kind:"grace",dl:dl,delay:!!(inf&&inf.delay)};
   if(AUTO_FROM) return {kind:"late",dl:dl};
   return {kind:"plain"};
 }
@@ -508,22 +646,35 @@ function taskRow(day,x){
     const gi=document.createElement("span"); gi.className="gicon"; gi.textContent=x.ghost?"↪":"⤼";
     const m=moves[x.key]||{};
     const s2=document.createElement("span"); s2.className="movedtag";
-    s2.textContent=x.ghost?"已改到 "+fmt(x.to):(m.auto?"逾期罰款 · "+(m.payer||"")+" 付 "+money(m.amount||0):"已跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0));
+    const vn={skip70:"7 折跳過券",skip50:"半價跳過券",free:"免做券"}[m.voucher];
+    s2.textContent=x.ghost?"已改到 "+fmt(x.to):(m.auto?"逾期罰款 · "+(m.payer||"")+" 付 "+money(m.amount||0):vn?"用"+vn+"跳過 · "+(m.amount?(m.payer||"")+" 付 "+money(m.amount):"不用付錢"):"已跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0));
     if(m.auto&&!x.ghost) s2.style.color="var(--over)";
     meta.appendChild(s2);
-    const ub=document.createElement("button"); ub.className="linkbtn"; ub.textContent=x.ghost?"取消改期":"復原";
-    ub.onclick=x.ghost?()=>setMove(x.key,null):()=>confirmBox("復原跳過？","會退回 "+(m.payer||"")+" 的罰款 "+money(m.amount||0)+"，這一項要照常做。","確定復原",()=>setMove(x.key,null));
-    row.appendChild(gi); row.appendChild(mid); row.appendChild(ow); if(!(m.auto&&!x.ghost)) row.appendChild(ub);
+    if(!x.ghost&&m.auto&&regretUsed(x.key)){const s4=document.createElement("span");s4.className="leavetag";s4.textContent="💊 已用後悔藥，撲滿退 "+money(m.amount||0);meta.appendChild(s4);}
+    row.appendChild(gi); row.appendChild(mid); row.appendChild(ow);
+    const own=me&&me===ownerName(owner);
+    if(x.ghost&&own){const ub=document.createElement("button");ub.className="linkbtn";ub.textContent="取消改期";ub.onclick=()=>setMove(x.key,null);row.appendChild(ub);}
+    else if(!x.ghost&&!m.auto&&!m.voucher&&own){const ub=document.createElement("button");ub.className="linkbtn";ub.textContent="復原";
+      ub.onclick=()=>confirmBox("復原跳過？","會退回 "+(m.payer||"")+" 的罰款 "+money(m.amount||0)+"，這一項要照常做。","確定復原",()=>setMove(x.key,null));row.appendChild(ub);}
+    else if(!x.ghost&&m.auto&&me&&m.payer===me&&regretOk(x.key).ok){const ub=document.createElement("button");ub.className="linkbtn";ub.style.borderColor="var(--gold)";ub.style.color="var(--gold)";ub.innerHTML="💊<br>後悔藥";
+      ub.onclick=()=>regretSheet(x.key);row.appendChild(ub);}
     return row;
   }
-  const done=isDone(x); const over=isOver(day,x);
-  row.className="task"+(done?" done":"")+(over&&!noFine(day)?" over":"");
-  const cb=document.createElement("button"); cb.className="cb"+(done?" done":""); cb.textContent="✓";
+  const done=isDone(x); const over=isOver(day,x); const inf=infoOf(x.key);
+  const leaveIt=inf&&inf.leave;
+  row.className="task"+(done?" done":"")+(over&&!noFine(day)&&!leaveIt?" over":"");
+  const canT=canTick(x.key);
+  const cb=document.createElement("button"); cb.className="cb"+(done?" done":"")+(canT?"":" lock"); cb.textContent="✓";
   cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+task);
-  cb.onclick=()=>toggle(x.key,!done);
+  cb.onclick=()=>tapTick(x.key);
   if(x.moved){const s3=document.createElement("span");s3.className="movedtag";s3.textContent="從 "+fmt(x.d0)+" 改來";meta.appendChild(s3);}
+  if(!done&&leaveIt&&!over){const sl=document.createElement("span");sl.className="leavetag";sl.textContent="🏖️ 請假 · 不罰";meta.appendChild(sl);}
+  if(!done&&inf&&inf.delay&&!over){const sd=document.createElement("span");sd.className="delaytag";sd.textContent="⏳ 延期到 "+fmt(inf.dl);meta.appendChild(sd);}
+  if(!done&&canT&&!leaveIt){const sp=document.createElement("span");sp.className="ptag";sp.textContent="+"+fmtPts(estPts(x.key))+" 點";meta.appendChild(sp);}
+  if(done&&inf&&inf.pts){const sp=document.createElement("span");sp.className="ptag";sp.textContent="+"+fmtPts(inf.pts)+" 點";meta.appendChild(sp);}
   if(over){const li=lateInfo(day,x);const s2=document.createElement("span");
-    if(li&&li.kind==="grace"){s2.className="gracetag";s2.textContent="寬限中 · "+fmt(li.dl)+" 前做完免罰";}
+    if(li&&li.kind==="grace"){s2.className=li.delay?"delaytag":"gracetag";s2.textContent=(li.delay?"⏳ 延期中 · ":"寬限中 · ")+fmt(li.dl)+" 前做完免罰";}
+    else if(li&&li.kind==="leave"){s2.className="leavetag";s2.textContent="🏖️ 請假 · 不罰";}
     else if(li&&li.kind==="late"){s2.className="overtag";s2.textContent="已過寬限 · 今晚自動罰 "+money(latePrice(task));}
     else if(li&&li.kind==="nofine"){s2.className="nofinetag";s2.textContent="過年回家 · 免罰";}
     else{s2.className="overtag";s2.textContent="逾期";}
@@ -532,7 +683,7 @@ function taskRow(day,x){
   row.appendChild(cb); row.appendChild(mid); row.appendChild(ow);
   if(!done){const mb=document.createElement("button");mb.className="more";mb.innerHTML="改期<br>代工";mb.setAttribute("aria-label","改期或代工："+task);
     mb.onclick=()=>openSheet(day,x); row.appendChild(mb);}
-  addSwipe(row,()=>toggle(x.key,!checks[x.key]));
+  addSwipe(row,()=>tapTick(x.key));
   return row;
 }
 function dayCard(d,shown,all,markToday){
@@ -544,6 +695,7 @@ function dayCard(d,shown,all,markToday){
   head.innerHTML='<span class="dnum">'+(dt.getMonth()+1)+'/'+dt.getDate()+'</span>'+
     '<span class="ddow'+((dow===0||dow===6)?" we":"")+'">週'+WD[dow]+'</span>'+
     (d===TODAY?'<span class="dtoday">今天</span>':'')+(HOLIDAYS[d]?'<span class="hol">🎌 '+HOLIDAYS[d][1]+'</span>':'')+
+    (leaversOn(d).length?'<span class="lvbar">🏖️ '+leaversOn(d).join("、")+' 請假</span>':'')+
     '<span class="dprog'+(full?" done":"")+'">'+(real.length?doneN+'/'+real.length+(full?' ✓':''):'—')+'</span>';
   el.appendChild(head);
   shown.forEach(x=>el.appendChild(taskRow(d,x)));
@@ -600,19 +752,63 @@ function personPicker(sh,list,onChange){
 /* ---------- 我是誰 ---------- */
 function updateMeBtn(){const b=document.getElementById("mebtn");
   if(me){b.textContent="我："+me;b.setAttribute("data-o",me);}else{b.textContent="我是誰？";b.removeAttribute("data-o");}}
-function pickMe(then){
-  const sh=newSheet("這支手機是誰的？","選好之後，這支手機打開就會先看你的項目。代工出價、接受都用這個名字。");
-  MEMBERS.forEach(m=>{const b=document.createElement("button");b.className="sopt";
-    b.innerHTML='<span style="color:'+COLOR[m]+'">'+m+'</span><small>'+(m===me?"目前":"")+'</small>';
-    b.onclick=()=>{
-      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();pushRepair();if(then)then();};
-      if(me&&me!==m){closeSheet();confirmBox("確定換人？","這支手機目前是 "+me+"，要改成 "+m+" 嗎？","改成 "+m,apply);}
-      else{closeSheet();apply();}
-    };
-    sh.appendChild(b);});
+function pickMe(then){showMeWall("",then);}
+/* ---------- 身分：選人＋4 位數密碼 ---------- */
+const SLOGANS=["家事人人有份，獎金人人有份 💰","地板不會自己變乾淨，但你會 😎","早做早輕鬆，晚做被罰款 🐷","分工合作，旅遊基金越養越肥 ✈️"];
+const WALL_T="時光屋沒有隱形人 👀", WALL_S="誰做的，App 都記得喔";
+let wallThen=null;
+function showMeWall(msg,then){
+  wallThen=then||null;
+  const w=document.getElementById("mewall"); w.classList.remove("hide");
+  const logo=IS_APP_EARLY?'<img class="logo" src="apple-touch-icon.png" alt="">':'<div style="font-size:3rem">🏠</div>';
+  w.innerHTML='<div class="box">'+logo+'<h2>'+WALL_T+'</h2><div class="sub">'+WALL_S+'</div>'+
+    (msg?'<div class="pinmsg" style="margin:-8px 0 12px">'+esc(msg)+'</div>':'')+
+    '<div class="sub" style="margin:0 0 10px;color:var(--ink);font-weight:700">你是誰？</div><div class="mepick"></div>'+
+    '<button class="later" type="button">先看看就好</button></div>';
+  const g=w.querySelector(".mepick");
+  MEMBERS.forEach(m=>{const b=document.createElement("button");b.type="button";b.textContent=m;b.style.color=COLOR[m];b.onclick=()=>pinStep(m);g.appendChild(b);});
+  w.querySelector(".later").onclick=()=>{w.classList.add("hide");ssSetEarly("sg_browse","1");};
+}
+function hideMeWall(){document.getElementById("mewall").classList.add("hide");}
+function pinStep(m){
+  const w=document.getElementById("mewall"); const first=!PINS[m]; let val="", firstVal=null;
+  w.innerHTML='<div class="box"><h2 style="color:'+COLOR[m]+'">'+esc(m)+'</h2>'+
+    '<div class="sub">'+(first?"第一次使用：設定你的 4 位數密碼<br>只有你知道，別人就不能幫你打勾":"輸入你的 4 位數密碼")+'</div>'+
+    '<div class="pindots">'+'<i></i>'.repeat(4)+'</div><div class="pinpad"></div><div class="pinmsg"></div>'+
+    '<button class="later" type="button">← 換別人</button></div>';
+  const dots=[...w.querySelectorAll(".pindots i")], pad=w.querySelector(".pinpad"), msg=w.querySelector(".pinmsg"), sub=w.querySelector(".sub");
+  const draw=()=>dots.forEach((d,i)=>d.classList.toggle("on",i<val.length));
+  const keys=["1","2","3","4","5","6","7","8","9","","0","⌫"];
+  keys.forEach(k=>{const b=document.createElement("button");b.type="button";b.textContent=k;if(!k){b.className="fn";b.disabled=true;}
+    if(k==="⌫"){b.className="fn";b.setAttribute("aria-label","刪除");}
+    b.onclick=()=>{ if(k==="⌫"){val=val.slice(0,-1);draw();return;} if(!k||val.length>=4) return; val+=k; draw(); if(val.length===4) setTimeout(submit,120); };
+    pad.appendChild(b);});
+  w.querySelector(".later").onclick=()=>showMeWall("",wallThen);
+  function submit(){
+    if(first&&firstVal===null){firstVal=val;val="";draw();sub.innerHTML="再輸入一次確認";msg.textContent="";return;}
+    if(first&&firstVal!==val){firstVal=null;val="";draw();sub.innerHTML="兩次不一樣，重新設定 4 位數密碼";return;}
+    msg.style.color="var(--muted)"; msg.textContent="確認中…";
+    gcall({op:"pin",who:m,pin:val}).then(st=>{
+      TOKEN=st.auth.token; me=m; lsSet("sg_tok",TOKEN); lsSet("sg_me",m);
+      hideMeWall(); applyState(st); setWho(m); updateMeBtn(); renderAll(true);
+      if(typeof pushLogin==="function") pushLogin(); if(typeof pushRepair==="function") pushRepair();
+      toast(st.auth.created?"🎉 密碼設定好了，歡迎 "+m+"！":"👋 嗨 "+m+"！");
+      const t=wallThen; wallThen=null; if(t) t();
+    }).catch(e=>{const em=String(e&&e.message||e); val="";draw(); msg.style.color="var(--over)";
+      msg.textContent=/PINLOCK/.test(em)?"錯太多次了，10 分鐘後再試":/PINBAD/.test(em)?"密碼不對，再試一次（忘記了找 Nobel 重設）":"連不上，稍後再試";});
+  }
+}
+function meMenu(){
+  if(!me){pickMe();return;}
+  const p=SCORE&&SCORE.people[me];
+  const sh=newSheet("我："+me,p?"點數 "+fmtPts(p.points)+" · 🔥 連續準時 "+p.streak+" 項":"");
+  const opt=(t,sub,fn)=>{const b=document.createElement("button");b.className="sopt";b.innerHTML='<span>'+t+'</span><small>'+sub+'</small>';b.onclick=()=>{closeSheet();fn();};sh.appendChild(b);};
+  opt("🏖️ 請假","每月最多 "+((CFG&&CFG.leaveMax)||7)+" 天",leaveSheet);
+  opt("🎁 我的點數與兌換","",()=>{setView("stats");window.scrollTo(0,0);renderAll(true);});
+  opt("🔄 換人","要輸入那個人的密碼",()=>pickMe());
   addCancel(sh);
 }
-document.getElementById("mebtn").onclick=()=>pickMe();
+document.getElementById("mebtn").onclick=()=>meMenu();
 function needMe(then){if(me)return true;pickMe(then);return false;}
 
 /* ---------- 項目選單：改期＋代工 ---------- */
@@ -628,6 +824,8 @@ function openSheet(day,x){
     if(d.status==="accepted") box.innerHTML="<b>"+esc(d.doer)+"</b> 代做，完成後 "+esc(d.payer)+" 付 <b>"+money(d.price)+"</b>";
     else if(d.open) box.innerHTML=esc(d.payer)+" 開放代工 <b>"+money(d.price)+"</b>，誰都可以接";
     else box.innerHTML=esc(d.last)+" 出價 <b>"+money(d.price)+"</b>，等 "+esc(d.turn)+" 回覆";
+    if(d.status==="pending") box.innerHTML+='<div class="srange" style="margin:6px 0 0">⏰ '+esc(dueText(x.key))+'</div>';
+    if(d.status==="accepted"){const inf=infoOf(x.key); if(inf) box.innerHTML+='<div class="srange" style="margin:6px 0 0">⏰ '+fmt(inf.dl)+' 前要做完，不然 '+esc(d.doer)+' 會被罰</div>';}
     sh.appendChild(box);
     if(canRespond(d)){
       const b1=document.createElement("button");b1.className="sgo";b1.textContent="接受 "+money(d.price);b1.onclick=()=>{respond(d,"accept");closeSheet();};sh.appendChild(b1);
@@ -663,6 +861,12 @@ function openSheet(day,x){
     go.onclick=()=>{createDeal(x.key,{payer:owner,doer:me,open:false,turn:owner,price:price});closeSheet();};
     go.disabled=true; sh.appendChild(go);
   }
+  if(!me||me!==owner){
+    const nt=document.createElement("div"); nt.className="srange"; nt.style.marginTop="12px";
+    nt.textContent="改期、跳過、用券只有 "+owner+" 本人可以操作。"; sh.appendChild(nt); addCancel(sh); return;
+  }
+  /* 用券 */
+  voucherSection(sh,x);
   /* 改期區 */
   section(sh,"📅 改期");
   const base=day>TODAY?day:TODAY;
@@ -721,6 +925,69 @@ function counterSheet(d){
   sh.appendChild(go); addCancel(sh);
 }
 
+/* ---------- 代工剩餘時間 ---------- */
+function baseDl(key){const inf=infoOf(key); if(inf&&inf.base) return inf.base; const it=ITEM[key]; const g=graceOf(it.e[1]); return addDays(dayOfKey(key),g===null?0:g);}
+function dueText(key){
+  const base=baseDl(key); const dd=addDays(TODAY,3); const due=base>dd?base:dd;
+  const left=Math.round((new Date(base+"T00:00:00")-new Date(TODAY+"T00:00:00"))/864e5);
+  return "接下後要在 "+fmt(due)+" 前做完"+(left>=0?"；沒人接的話，"+(left===0?"今晚":fmt(base)+" 過後")+"會罰原本的人":"");
+}
+
+/* ---------- 兌換券 ---------- */
+const VDEF=[["delay","⏳ 延期券","多 3 天不罰，做完點數只拿一半"],["skip70","✂️ 7 折跳過券","跳過只付 7 成"],["skip50","✂️ 半價跳過券","跳過只付一半"],["free","🎟️ 免做券","跳過不用付錢"]];
+function vcost(k){return (CFG&&CFG.cost&&CFG.cost[k]!=null)?CFG.cost[k]:{delay:3,skip70:4,skip50:6,free:8,regret:12}[k];}
+function myTickets(){return SCORE&&me&&SCORE.people[me]?SCORE.people[me].tickets||0:0;}
+function voucherBlock(x,k){
+  const inf=infoOf(x.key); const half=isHalf(x.e[1]);
+  if(isDone(x)) return "已經做完";
+  if(half) return k==="delay"?"半年項目不會被罰，不用延期":"半年項目不能跳過";
+  if(activeDeal(x.key)) return "有代工進行中，要先取消代工";
+  if(inf&&inf.st&&inf.st!=="pending") return "這項已經結束";
+  if(inf&&inf.dl&&TODAY>inf.dl) return "已經過了期限";
+  if(k==="delay"&&inf&&inf.delay) return "已經用過延期券";
+  if(inf&&inf.leave&&k!=="delay") return "";
+  return "";
+}
+function voucherSection(sh,x){
+  section(sh,"🎟️ 用券（你有 "+fmtPts(myPoints())+" 點"+(myTickets()?"、免做券 "+myTickets()+" 張":"")+"）");
+  VDEF.forEach(([k,name,desc])=>{
+    const block=voucherBlock(x,k); const cost=vcost(k); const ticket=k==="free"&&myTickets()>0;
+    const lack=Math.max(0,cost-myPoints());
+    const b=document.createElement("button"); b.className="sopt v";
+    b.disabled=!!block||(!ticket&&lack>0);
+    const sub=block?block:ticket?"用徽章送的免做券":lack>0?"還差 "+fmtPts(lack)+" 點":desc;
+    b.innerHTML='<span>'+name+'</span><small><b>'+(ticket?"🎫 1 張":cost+" 點")+'</b><br>'+esc(sub)+'</small>';
+    b.onclick=()=>{closeSheet();useVoucher(x,k,ticket);};
+    sh.appendChild(b);
+  });
+}
+function useVoucher(x,k,ticket){
+  const it=x.e; const price=skipPrice(it[1]); const cost=vcost(k);
+  const what={delay:"延後 3 天不罰。注意：用了延期券，做完點數只拿一半。",skip70:"跳過這次，只付 "+money(Math.round(price*0.7))+"（原本 "+money(price)+"）。",
+    skip50:"跳過這次，只付 "+money(Math.round(price*0.5))+"（原本 "+money(price)+"）。",free:"跳過這次，不用付錢。"}[k];
+  confirmBox(VDEF.find(v=>v[0]===k)[1]+"："+it[1],what+(ticket?"（用徽章送的免做券）":"會扣 "+cost+" 點。")+" 用了就不能退喔。","確定使用",()=>{
+    push({op:"redeem",kind:k,key:x.key,ticket:!!ticket}).then(()=>{});
+    toast(k==="delay"?"⏳ 已延期 3 天":"✂️ 已跳過");
+  });
+}
+function regretUsed(key){return Object.values(redeems).some(r=>r.kind==="regret"&&r.key===key);}
+function regretOk(key){
+  const m=moves[key]; if(!m||!m.auto||!me||m.payer!==me) return {ok:false};
+  if(regretUsed(key)) return {ok:false};
+  const day=dayOfIso(m.at); if(day&&Math.round((new Date(TODAY+"T00:00:00")-new Date(day+"T00:00:00"))/864e5)>7) return {ok:false};
+  const p=SCORE&&SCORE.people[me]; const month=TODAY.slice(0,7);
+  if(p&&p.regretMonths&&p.regretMonths[month]) return {ok:true,why:"這個月已經用過後悔藥了",dis:true};
+  const cost=vcost("regret"); if(myPoints()<cost) return {ok:true,why:"還差 "+fmtPts(cost-myPoints())+" 點",dis:true};
+  return {ok:true};
+}
+function regretSheet(key){
+  const m=moves[key]; const r=regretOk(key); const it=ITEM[key];
+  const sh=newSheet("💊 後悔藥："+it.e[1],"被罰的 "+money(m.amount||0)+" 由撲滿退給你。準時率、連續紀錄不會改。每人每月 1 次。");
+  const b=document.createElement("button"); b.className="sgo"; b.textContent=r.dis?r.why:"用 "+vcost("regret")+" 點吃後悔藥"; b.disabled=!!r.dis;
+  b.onclick=()=>{closeSheet();push({op:"redeem",kind:"regret",key:key});toast("💊 帳本記一筆：撲滿退你 "+money(m.amount||0));};
+  sh.appendChild(b); addCancel(sh);
+}
+
 /* ---------- 流水帳（只增不刪） ---------- */
 function logJ(kind,detail,amount,extra){
   const id="j"+Date.now()+"_"+Math.floor(Math.random()*1e6);
@@ -774,6 +1041,7 @@ function reqCard(d,kind){
   const p=document.createElement("div"); p.className="rp";
   p.textContent=money(d.price)+(kind==="respond"?(me===d.payer?" · 你付":" · 你收"):"");
   r.appendChild(t); r.appendChild(s2); r.appendChild(p);
+  if(kind==="respond"&&d.status==="pending"){const du=document.createElement("div");du.className="rs";du.style.color="var(--todayline)";du.textContent="⏰ "+dueText(d.key);r.appendChild(du);}
   const bs=document.createElement("div"); bs.className="rbtns";
   if(kind==="declined"){
     const ok=document.createElement("button");ok.textContent="知道了";ok.onclick=()=>removeDeal(d);bs.appendChild(ok);
@@ -829,10 +1097,11 @@ function renderJobs(){
     const it=ITEM[d.key]; const done=!!checks[d.key]; const day=dayOfKey(d.key);
     const r=document.createElement("div"); r.className="jrow"+(done?" done":"")+(!done&&day<TODAY?" over":"");
     const cb=document.createElement("button"); cb.className="cb"+(done?" done":""); cb.textContent="✓";
-    cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+it.e[1]); cb.onclick=()=>toggle(d.key,!done);
+    cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+it.e[1]); cb.onclick=()=>tapTick(d.key);
     const m=document.createElement("div"); m.className="tmid";
     const n=document.createElement("div"); n.className="tname"; n.textContent=it.e[0]+" "+it.e[1];
-    const t=document.createElement("div"); t.className="tmeta"; t.textContent=fmt(day)+" · 幫 "+d.payer+" 做"+(done?" · 已完成，已記帳":"");
+    const inf=infoOf(d.key);
+    const t=document.createElement("div"); t.className="tmeta"; t.textContent=fmt(day)+" · 幫 "+d.payer+" 做"+(done?" · 已完成，已記帳":(inf?" · ⏰ "+fmt(inf.dl)+" 前做完":""));
     m.appendChild(n); m.appendChild(t);
     const p=document.createElement("span"); p.className="jprice"; p.textContent="+"+money(d.price);
     r.appendChild(cb); r.appendChild(m); r.appendChild(p); return r;
@@ -875,7 +1144,7 @@ function renderCal(){
     const c=document.createElement("div");
     c.className="cell"+(real.length===0?" allzero":"")+(d===TODAY?" today":"")+(d===selDate?" sel":"")+(anyOver?" over":"")+(HOLIDAYS[d]?" holi":"");
     let dots=""; real.slice(0,8).forEach(x=>{const dr=acceptedDoer(x.key);dots+='<span class="dot'+(isDone(x)?" done":"")+'" data-o="'+(dr||ownerKey(x.e[2]))+'"></span>';});
-    c.innerHTML='<span class="cn">'+day+'</span>'+(HOLIDAYS[d]?'<span class="hl">'+HOLIDAYS[d][0]+'</span>':'')+(allDone?'<span class="alldone">✓</span>':'')+'<div class="dots">'+dots+'</div>';
+    c.innerHTML='<span class="cn">'+day+'</span>'+(HOLIDAYS[d]?'<span class="hl">'+HOLIDAYS[d][0]+'</span>':'')+(allDone?'<span class="alldone">✓</span>':'')+'<div class="dots">'+dots+'</div>'+(leaversOn(d).length?'<span class="lv">🏖️</span>':'');
     c.onclick=()=>{selDate=d;renderCal();};
     cells.appendChild(c);
   }
@@ -923,23 +1192,130 @@ function renderList(scrollToday){
     if(t&&t.getBoundingClientRect().top>window.innerHeight*0.7)t.scrollIntoView({block:"center"});}
 }
 
-/* ---------- 統計 ---------- */
-function statCard(title,subtitle,days){
-  const card=document.createElement("div"); card.className="statcard";
-  let h='<h3>'+title+'</h3><div class="h3sub">'+subtitle+'</div>';
-  ["all"].concat(MEMBERS).forEach(m=>{
-    const p=progress(m,days);
-    h+='<div class="srow"><span class="sname" data-o="'+m+'">'+(m==="all"?"全家":m)+'</span>'+
-      '<span class="sbar"><i style="width:'+p.pct+'%;background:'+COLOR[m]+'"></i></span>'+
-      '<span class="spct">'+(p.t?p.d+'/'+p.t+'（'+p.pct+'%）':'還沒有到期的')+(p.bonus?'<span class="bonus">代做+'+p.bonus+'</span>':'')+'</span></div>';
-  });
-  card.innerHTML=h; return card;
+/* ---------- 請假 ---------- */
+function leaveUsed(who,ym){let n=0;Object.values(leaves).forEach(l=>{if(l.who!==who)return;for(let d=l.from;d<=l.to;d=addDays(d,1))if(d.slice(0,7)===ym)n++;});return n;}
+function leaveSheet(){
+  if(!me){pickMe(leaveSheet);return;}
+  const max=(CFG&&CFG.leaveMax)||7, ym=TODAY.slice(0,7);
+  const sh=newSheet("🏖️ 請假","這個月已請 "+leaveUsed(me,ym)+" / "+max+" 天。請假期間你的項目不罰、不算準時率，全家都看得到。");
+  const mk=(lab,id,v)=>{const pk=document.createElement("div");pk.className="spick";const l=document.createElement("label");l.setAttribute("for",id);l.textContent=lab;
+    const i=document.createElement("input");i.type="date";i.id=id;i.min=TODAY;i.max=END;i.value=v;pk.appendChild(l);pk.appendChild(i);sh.appendChild(pk);return i;};
+  const f=mk("從","lvfrom",addDays(TODAY,1)), t=mk("到","lvto",addDays(TODAY,1));
+  const info=document.createElement("div"); info.className="srange"; sh.appendChild(info);
+  const go=document.createElement("button"); go.className="sgo"; go.textContent="送出請假";
+  const upd=()=>{
+    let a=f.value,z=t.value; if(z<a){t.value=a;z=a;}
+    const mine=[],helping=[];
+    for(let d=a;d&&d<=z;d=addDays(d,1)) (EFF[d]||[]).forEach(x=>{if(!counts(x)||isDone(x))return;
+      if(ownerName(x.e[2])===me&&!acceptedDoer(x.key)) mine.push([d,x]); else if(acceptedDoer(x.key)===me) helping.push([d,x]);});
+    const n=a&&z?Math.round((new Date(z+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)+1:0;
+    info.innerHTML=n+" 天"+(mine.length?" · 這段期間你有 "+mine.length+" 項家事":"")+(helping.length?'<br><b style="color:var(--over)">⚠️ 你接了 '+helping.length+' 個代工在這段期間，要先還回去，不然還是要負責喔</b>':"");
+    go.disabled=!(a&&z&&a>=TODAY);
+    go.onclick=()=>{closeSheet();push({op:"leave",from:a,to:z}).then(()=>{ if(mine.length) leaveAsk(mine); });toast("🏖️ 請假送出，玩得開心！");};
+  };
+  f.onchange=upd; t.onchange=upd; upd(); sh.appendChild(go);
+  const my=Object.entries(leaves).filter(([id,l])=>l.who===me).sort((x,y)=>x[1].from<y[1].from?-1:1);
+  if(my.length){section(sh,"我的請假");
+    my.forEach(([id,l])=>{const r=document.createElement("div");r.className="mrow";
+      r.innerHTML='<span class="owe">'+fmt(l.from)+(l.to!==l.from?" ～ "+fmt(l.to):"")+'</span>';
+      if(l.from>TODAY){const b=document.createElement("button");b.className="setbtn";b.textContent="取消";b.onclick=()=>{closeSheet();push({op:"unleave",id:id});};r.appendChild(b);}
+      sh.appendChild(r);});}
+  addCancel(sh);
 }
+function leaveAsk(mine){
+  const sh=newSheet("這幾天的事要開代工單嗎？","請假期間不罰，但家事還是要有人做。點一項就可以找人幫忙。");
+  mine.forEach(([d,x])=>{const b=document.createElement("button");b.className="sopt";b.innerHTML='<span>'+x.e[0]+' '+esc(x.e[1])+'</span><small>'+fmt(d)+' · 找人幫忙 →</small>';
+    b.onclick=()=>openSheet(d,x); sh.appendChild(b);});
+  addCancel(sh,"先不用");
+}
+
+/* ---------- 獎勵 ---------- */
+function pct(r){return r==null?"—":Math.round(r*100)+"%";}
+function rw(box,title,sub){const c=document.createElement("div");c.className="rw";c.innerHTML='<h3>'+title+'</h3>'+(sub?'<div class="h3sub">'+sub+'</div>':'');box.appendChild(c);return c;}
+const BADGE={5:"🔥",10:"⭐",20:"💎",50:"👑"};
+function badgeStr(p){const c={};(p.badges||[]).forEach(b=>{const k=b.n%50===0?50:b.n;c[k]=(c[k]||0)+1;});
+  return [5,10,20,50].filter(k=>c[k]).map(k=>BADGE[k]+(c[k]>1?"×"+c[k]:"")).join(" ");}
 function renderStats(){
   const box=document.getElementById("stats"); box.innerHTML="";
-  const mlabel=Number(curMonth.slice(5))+"月";
-  box.appendChild(statCard("📊 "+mlabel+"完成率","算"+mlabel+"1號到今天該做的項目",effDays(curMonth)));
-  box.appendChild(statCard("📈 三個月累計","12/1 到今天該做的項目",Object.keys(EFF)));
+  if(!SCORE||!CFG){box.innerHTML='<div class="empty">讀取中…</div>';return;}
+  const pk=SCORE.current, P=SCORE.periods||{};
+  const isFeb=NOFINE_MONTHS.includes(pk);
+  const cur=P[pk]; const fam=cur?cur.family:{rate:null,on:0,den:0};
+  const mlabel=Number(pk.slice(5))+" 月";
+  // 1. 全家準時率
+  const c1=rw(box,"🏆 "+mlabel+"全家準時率",isFeb?"二月過年回家：不罰、不算獎勵，好好休息 🧧":"每月 15 號結算上個月 · 寬限期內做完都算準時");
+  if(!isFeb){
+    const r=fam.rate==null?0:fam.rate;
+    const head=document.createElement("div");
+    head.innerHTML='<span class="big">'+pct(fam.rate)+'</span><span class="prov">暫定</span><div class="h3sub" style="margin:6px 0 0">'+(fam.den?fam.on+" / "+fam.den+" 項準時":"還沒有到期的項目")+'</div>';
+    c1.appendChild(head);
+    const tr=document.createElement("div"); tr.className="track";
+    let h='<i style="width:'+Math.round(r*100)+'%"></i>';
+    CFG.tiers.forEach(t=>{h+='<div class="mark" style="left:'+Math.round(t.min*100)+'%"><em>'+t.icon+'</em><span>'+Math.round(t.min*100)+'%</span></div>';});
+    tr.innerHTML=h; c1.appendChild(tr);
+    const tg=document.createElement("div"); tg.className="tiers";
+    CFG.tiers.forEach((t,i)=>{const d=document.createElement("div");d.className="tier"+(cur&&cur.tier>=i?" on":"");
+      d.innerHTML='<div class="ti">'+t.icon+'</div><div class="ta">'+money(t.amount)+'</div><div class="tm">≥ '+Math.round(t.min*100)+'%</div>';tg.appendChild(d);});
+    c1.appendChild(tg);
+    const ti=cur&&cur.tier>=0?cur.tier:0; const t=CFG.tiers[ti];
+    const id=document.createElement("div"); id.className="ideas";
+    id.innerHTML=(cur&&cur.tier>=0?"🎉 目前解鎖 "+t.icon+" "+money(t.amount)+"，可以去：":"💡 達到 "+t.icon+" "+Math.round(t.min*100)+"% 就可以去：")+"<br>"+esc(t.ideas);
+    c1.appendChild(id);
+  }
+  // 2. 撲滿＋旅遊基金
+  const f=SCORE.fund||{cash:0,travel:0};
+  const c2=rw(box,"🐷 撲滿與 "+esc(FUND_TRAVEL()),"獎金先從撲滿付，不夠 Nobel 補；付完剩下的存進旅遊基金");
+  const goal=CFG.travelGoal||0;
+  const fr=document.createElement("div"); fr.className="fundrow";
+  fr.innerHTML='<div><div class="flab">本期撲滿</div><b style="color:var(--accent)">'+money(Math.max(0,f.cash))+'</b></div>'+
+    '<div><div class="flab">'+esc(FUND_TRAVEL())+'</div><b style="color:var(--gold)">'+money(f.travel)+'</b>'+(goal?'<div class="thin"><i style="width:'+Math.min(100,Math.round(f.travel/goal*100))+'%"></i></div><div class="flab" style="margin-top:3px">目標 '+money(goal)+'</div>':'')+'</div>';
+  c2.appendChild(fr);
+  // 3. 每個人
+  const c3=rw(box,"👨‍👩‍👧‍👦 每個人","準時率（這期） · 🔥 連續準時 · 點數");
+  MEMBERS.forEach(m=>{const p=SCORE.people[m]; const pr=cur&&cur.people[m]?cur.people[m]:{rate:null,den:0};
+    const r=document.createElement("div"); r.className="prow";
+    r.innerHTML='<span class="pn" style="color:'+COLOR[m]+'">'+m+(cur&&cur.best===m?' 🏆':'')+'</span>'+
+      '<div class="pmid"><div class="sbar" style="height:8px"><i style="width:'+(pr.rate==null?0:Math.round(pr.rate*100))+'%;background:'+COLOR[m]+'"></i></div>'+
+      '<div class="pmeta"><span>'+(isFeb?"二月不算":pct(pr.rate)+(pr.den?"（"+pr.on+"/"+pr.den+"）":""))+'</span><span>🔥 '+p.streak+'</span>'+(p.best>p.streak?'<span>最佳 '+p.best+'</span>':'')+'<span class="badges">'+badgeStr(p)+'</span>'+(p.tickets?'<span>🎫×'+p.tickets+'</span>':'')+'</div></div>'+
+      '<span class="pp">'+fmtPts(p.points)+'<small>點</small></span>';
+    c3.appendChild(r);});
+  const bt=document.createElement("button"); bt.className="sgo"; bt.style.marginTop="10px"; bt.textContent="🎟️ 兌換／送點數"; bt.onclick=redeemSheet; c3.appendChild(bt);
+  // 4. 名人堂、徽章說明
+  const fame=[];MEMBERS.forEach(m=>(SCORE.people[m].fame||[]).forEach(x=>fame.push([m,x])));
+  const c4=rw(box,"👑 名人堂","連續準時 50 項的傳奇人物");
+  if(!fame.length){const e=document.createElement("div");e.className="jempty";e.textContent="還沒有人上榜，第一個會是誰？👀";c4.appendChild(e);}
+  fame.sort((a,b)=>a[1].day<b[1].day?1:-1).forEach(([m,x])=>{const d=document.createElement("div");d.className="fame";d.innerHTML='👑 <b style="color:'+COLOR[m]+'">'+m+'</b> 連續準時 '+x.n+' 項 · '+fmt(x.day);c4.appendChild(d);});
+  const hint=document.createElement("div"); hint.className="statnote"; hint.style.marginTop="8px";
+  hint.innerHTML="連續準時 5 項 🔥 +1 點、10 項 ⭐ +2、20 項 💎 +3、50 項 👑 送免做券。付錢跳過或被罰會歸零；用券、請假不影響。";
+  c4.appendChild(hint);
+  // 5. 歷屆結算
+  const past=Object.values(rewards).filter(r=>r&&r.period).sort((a,b)=>a.period<b.period?1:-1);
+  const c5=rw(box,"📜 月結紀錄","");
+  if(!past.length){const e=document.createElement("div");e.className="jempty";e.textContent="第一次結算：1/15（12/7～12/31 這期）";c5.appendChild(e);}
+  past.forEach(r=>{const d=document.createElement("div");d.className="hist";
+    d.innerHTML='<span>'+Number(r.period.slice(5))+' 月 · '+pct(r.rate)+(r.best?' · 🏆 '+esc(r.best):'')+'</span><span>'+(r.tier>=0?CFG.tiers[r.tier].icon+" "+money(r.amount):"未達標")+'</span>';c5.appendChild(d);});
+}
+function redeemSheet(){
+  if(!me){pickMe(redeemSheet);return;}
+  const sh=newSheet("🎟️ 兌換","");
+  const top=document.createElement("div"); top.className="mypts"; top.innerHTML='<span>你有</span><b>'+fmtPts(myPoints())+'</b><span>點'+(myTickets()?"・🎫 免做券 "+myTickets()+" 張":"")+'</span>'; sh.appendChild(top);
+  const g=document.createElement("div"); g.className="vgrid";
+  VDEF.concat([["regret","💊 後悔藥","被罰後 7 天內，撲滿退錢；每月 1 次"]]).forEach(([k,n,d])=>{
+    const c=vcost(k), lack=Math.max(0,c-myPoints());
+    const v=document.createElement("div"); v.className="vcard"+(lack>0&&!(k==="free"&&myTickets())?" off":"");
+    v.innerHTML='<div class="vn">'+n+'</div><div class="vp">'+c+' 點</div><div class="vd">'+esc(d)+(lack>0?'<br>還差 '+fmtPts(lack)+' 點':'')+'</div>';g.appendChild(v);});
+  sh.appendChild(g);
+  const nt=document.createElement("div"); nt.className="srange"; nt.style.margin="10px 2px";
+  nt.textContent="券要在項目上使用：點項目右邊的「改期／代工」就看得到。後悔藥在被罰的項目上。"; sh.appendChild(nt);
+  section(sh,"🎁 送點數給家人");
+  let to=null,n=null;
+  personPicker(sh,MEMBERS.filter(m=>m!==me).map(m=>[m,m]),v=>{to=v;up();});
+  const inp=document.createElement("input"); inp.className="pin"; inp.type="number"; inp.inputMode="numeric"; inp.min="1"; inp.placeholder="幾點"; inp.id="giftpts"; sh.appendChild(inp);
+  const go=document.createElement("button"); go.className="sgo"; go.style.marginTop="8px"; go.textContent="送出";
+  function up(){n=Math.floor(Number(inp.value));go.disabled=!(to&&n>=1&&n<=myPoints());}
+  inp.oninput=up; up();
+  go.onclick=()=>{closeSheet();push({op:"redeem",kind:"gift",to:to,pts:n});toast("🎁 送給 "+to+" "+n+" 點");};
+  sh.appendChild(go); addCancel(sh,"關閉");
 }
 
 /* ---------- 帳本 ---------- */
@@ -949,9 +1325,12 @@ function ledger(){
   let fundIn=0, fundOut=0;
   Object.values(deals).forEach(d=>{ if(d.status==="accepted"&&d.doer&&checks[d.key]&&ITEM[d.key]) owe[d.payer][d.doer]+=d.price; });
   Object.keys(moves).forEach(k=>{const m=moves[k]; if(m.skip&&m.payer&&MEMBERS.includes(m.payer)) fundOwe[m.payer]+=m.amount||0;});
+  const ref=(SCORE&&SCORE.fund&&SCORE.fund.refunds)||{};
+  MEMBERS.forEach(m=>{fundOwe[m]-=ref[m]||0;});
   Object.values(settles).forEach(st=>{
     if(!MEMBERS.includes(st.from)) return;
     if(st.to===FUND){fundOwe[st.from]-=st.amount;fundIn+=st.amount;}
+    else if(st.to==="refund"){fundOwe[st.from]+=st.amount;fundOut+=st.amount;}
     else if(MEMBERS.includes(st.to)) owe[st.from][st.to]-=st.amount;
   });
   Object.values(spends).forEach(sp=>{fundOut+=sp.amount;});
@@ -963,7 +1342,8 @@ function ledger(){
   const net={}; MEMBERS.forEach(m=>net[m]=0);
   pairs.forEach(p=>{net[p.from]-=p.amount;net[p.to]+=p.amount;});
   const unpaid=MEMBERS.reduce((t,m)=>t+Math.max(0,fundOwe[m]),0);
-  return {pairs:pairs,net:net,fundOwe:fundOwe,cash:fundIn-fundOut,unpaid:unpaid,fundIn:fundIn,fundOut:fundOut};
+  const cash=(SCORE&&SCORE.fund)?SCORE.fund.cash:fundIn-fundOut;
+  return {pairs:pairs,net:net,fundOwe:fundOwe,cash:cash,unpaid:unpaid,fundIn:fundIn,fundOut:fundOut};
 }
 function mcard(box,title,sub){const c=document.createElement("div");c.className="mcard";
   c.innerHTML='<h3>'+title+'</h3>'+(sub?'<div class="h3sub">'+sub+'</div>':'');box.appendChild(c);return c;}
@@ -988,6 +1368,13 @@ function renderMoney(){
     t.innerHTML='<b style="color:'+COLOR[p.from]+'">'+p.from+'</b> 欠 <b style="color:'+COLOR[p.to]+'">'+p.to+'</b> <b>'+money(p.amount)+'</b>';
     const b=document.createElement("button");b.className="setbtn";b.textContent="結清";
     b.onclick=()=>confirmBox("確定結清？",p.from+" 已經付給 "+p.to+" "+money(p.amount)+" 了嗎？","已付，結清",()=>addSettle(p));
+    r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
+  MEMBERS.forEach(m=>{const v=L.fundOwe[m]; if(v>=0) return; any=true;
+    const r=document.createElement("div");r.className="mrow";
+    const t=document.createElement("span");t.className="owe";
+    t.innerHTML='🐷 撲滿要退 <b style="color:'+COLOR[m]+'">'+m+'</b> <b>'+money(-v)+'</b>（後悔藥）';
+    const b=document.createElement("button");b.className="setbtn";b.textContent="已退錢";
+    b.onclick=()=>confirmBox("撲滿退錢？","已經從"+FUND+"拿 "+money(-v)+" 還給 "+m+" 了嗎？","已退",()=>addSettle({from:m,to:"refund",amount:-v}));
     r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
   MEMBERS.forEach(m=>{const v=L.fundOwe[m]; if(v<=0) return; any=true;
     const r=document.createElement("div");r.className="mrow";
@@ -1063,6 +1450,7 @@ function addSettle(p){
   const st={from:p.from,to:p.to,amount:p.amount,at:new Date().toISOString(),by:me||"未設定"};
   settles[id]=st;
   if(p.to===FUND) logJ("投入撲滿",p.from+" 把罰款放進"+FUND,p.amount,{from:p.from,to:FUND});
+  else if(p.to==="refund") logJ("撲滿退款",FUND+" 退給 "+p.from+"（後悔藥）",-p.amount,{from:FUND,to:p.from});
   else logJ("結清",p.from+" 付給 "+p.to+" 現金",p.amount,{from:p.from,to:p.to});
   renderAll(false);
   if(db) db.doc("settles/"+id).set(st).catch(()=>{});
@@ -1083,7 +1471,7 @@ function toggle(key,val){
     if(val) logJ("代工完成",ad.doer+" 完成 "+itemLabel(key)+"："+ad.payer+" → "+ad.doer,ad.price,{from:ad.payer,to:ad.doer});
     else logJ("撤銷完成",itemLabel(key)+" 取消打勾，退回 "+ad.payer+" → "+ad.doer,-ad.price,{from:ad.payer,to:ad.doer});
   }
-  checks[key]=val; renderAll(false);
+  checks[key]=val; if(val) checkRec[key]={by:me,at:new Date().toISOString()}; else delete checkRec[key]; renderAll(false);
   if(db){const ref=db.doc("checks/"+docId(key));
     if(val)ref.set({key:key,done:true,by:me||"",at:new Date().toISOString()}).catch(()=>{});else ref.delete().catch(()=>{});}
 }
@@ -1106,8 +1494,8 @@ function setView(v){
   curView=v; lsSet("sg_view",v);
   document.querySelectorAll("#tabs .tbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-v")===v));
   views.forEach(x=>document.getElementById(x).classList.toggle("hide",x!==v));
-  document.getElementById("who").classList.toggle("hide",v==="money"||v==="jobs");
-  document.getElementById("mnav").classList.toggle("hide",v==="money"||v==="jobs");
+  document.getElementById("who").classList.toggle("hide",v==="money"||v==="jobs"||v==="stats");
+  document.getElementById("mnav").classList.toggle("hide",v==="money"||v==="jobs"||v==="stats");
 }
 function setWho(w){
   filterWho=w; lsSet("sg_who",w);
@@ -1138,7 +1526,7 @@ const statusEl=document.getElementById("status");
 let PASS=INJ.k||lsGet("sg_pass")||""; let NEEDPASS=false;
 const L={}; let queue=Promise.resolve(), pending=0, writeSeq=0, lastData=null;
 function gcall(req){
-  const body=Object.assign({pass:PASS},req);
+  const body=Object.assign({pass:PASS},(me&&TOKEN&&req.op!=="load"&&req.op!=="pin")?{who:me,token:TOKEN}:{},req);
   if(window.google&&google.script&&google.script.run) /* 在 Apps Script 網頁裡 */
     return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej).api(body));
   if(!window.__API) return Promise.reject(new Error("NOGAS"));
@@ -1151,14 +1539,25 @@ function snapOf(map){const docs=Object.keys(map||{}).map(id=>({id:id,exists:true
 function applyState(st){
   lastData=st;
   AUTO_FROM=typeof st.autoFrom==="string"?st.autoFrom:"";
+  SCORE=st.score||null; CFG=st.cfg||null; PINS=st.pins||{};
+  leaves=(st.colls&&st.colls.leaves)||{}; redeems=(st.colls&&st.colls.redeems)||{}; rewards=(st.colls&&st.colls.rewards)||{};
+  checkRec={}; Object.values((st.colls&&st.colls.checks)||{}).forEach(c=>{if(c&&c.key&&c.done)checkRec[c.key]={by:c.by||"",at:c.at||""};});
   if(st.price){ if(st.price.base>0) BASE=st.price.base; if(st.price.mult>0) MULT=st.price.mult;
     Object.keys(st.price.effort||{}).forEach(t=>{ if(t in EFFORT) EFFORT[t]=st.price.effort[t]; }); }
   ["checks","moves","deals","settles","spends"].forEach(c=>(L[c]||[]).forEach(f=>f(snapOf(st.colls[c]))));
   (L.journal||[]).forEach(f=>f(snapOf(st.journal)));
   statusEl.className="status hide";
 }
+const ERRTXT={NOTYOURS:"這不是你的項目喔 🙂",UNDOLOCK:"已經過了一天，鎖住囉 🔒",DEALBUSY:"有代工進行中，要先取消代工",HALFNOSKIP:"半年項目不能跳過",
+  NOPOINTS:"點數不夠喔",TOOLATE:"已經過了期限",USED:"已經用過了",REGRETLATE:"超過 7 天，不能吃後悔藥了",REGRETMONTH:"這個月已經用過後悔藥",
+  LEAVEMAX:"超過每月請假上限",LEAVEPAST:"不能補請過去的假",LEAVEOVERLAP:"跟已經請的假重疊了",LEAVESTARTED:"已經開始的假不能取消",
+  NOTYOURTURN:"現在輪不到你回覆",ACCEPTED:"這張代工單已經成交了",DONE:"這項已經做完了",SKIPPED:"這項已經跳過了",AUTOFINE:"系統罰款不能復原，可以用後悔藥",
+  VOUCHERUSED:"用券跳過不能復原",NOTFINED:"這項沒有被罰",NOTPENDING:"這項已經結束了",ALREADYSKIP:"這項已經跳過了",BADPRICE:"金額不對"};
 function onErr(e){
   const m=String(e&&e.message||e);
+  if(/NOWHO/.test(m)){TOKEN="";lsSet("sg_tok",null);me=null;updateMeBtn();showMeWall("身分過期了，請重新輸入密碼");poll(true);return;}
+  const code=Object.keys(ERRTXT).find(k=>m.indexOf(k)>=0);
+  if(code){toast("⚠️ "+ERRTXT[code]);poll(true);return;}
   if(/PASS/.test(m)&&!/NOPASS/.test(m)){showPass("密碼不對，再試一次");return;}
   if(/NOPASS/.test(m)){showPass("試算表「設定」分頁還沒設定家用密碼");return;}
   statusEl.textContent="連不上 Google，稍後自動重試";statusEl.className="status";
@@ -1169,8 +1568,8 @@ function push(req){
     .catch(e=>{pending--; onErr(e);});
   return queue;
 }
-function poll(){
-  if(NEEDPASS||pending) return;
+function poll(force){
+  if(NEEDPASS||(pending&&!force)) return;
   const seqAt=writeSeq;
   gcall({op:"load"}).then(st=>{ if(!pending&&seqAt===writeSeq) applyState(st); }).catch(onErr);
 }
@@ -1186,7 +1585,7 @@ db.collection("checks").onSnapshot(snap=>{
   checks=next;renderAll(false);});
 db.collection("moves").onSnapshot(snap=>{
   const next={};snap.docs.forEach(doc=>{const d=doc.data();if(!d||!d.key)return;
-    if(d.skip)next[d.key]={skip:true,auto:!!d.auto,payer:MEMBERS.includes(d.payer)?d.payer:ownerName((ITEM[d.key]||{e:[0,0,""]}).e[2]),amount:Math.max(0,Math.round(Number(d.amount))||0)};
+    if(d.skip)next[d.key]={skip:true,auto:!!d.auto,voucher:String(d.voucher||""),at:String(d.at||""),payer:MEMBERS.includes(d.payer)?d.payer:ownerName((ITEM[d.key]||{e:[0,0,""]}).e[2]),amount:Math.max(0,Math.round(Number(d.amount))||0)};
     else if(typeof d.to==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d.to))next[d.key]={to:d.to};});
   moves=next;buildEff();renderAll(false);});
 db.collection("deals").onSnapshot(snap=>{
@@ -1198,7 +1597,7 @@ db.collection("deals").onSnapshot(snap=>{
   deals=next;buildEff();renderAll(false);});
 db.collection("settles").onSnapshot(snap=>{
   const next={};snap.docs.forEach(doc=>{const d=doc.data();const a=Math.round(Number(d&&d.amount));
-    if(d&&MEMBERS.includes(d.from)&&(MEMBERS.includes(d.to)||d.to===FUND)&&a>0)next[doc.id]=Object.assign({},d,{amount:a});});
+    if(d&&MEMBERS.includes(d.from)&&(MEMBERS.includes(d.to)||d.to===FUND||d.to==="refund")&&a>0)next[doc.id]=Object.assign({},d,{amount:a});});
   settles=next;renderAll(false);});
 db.collection("spends").onSnapshot(snap=>{
   const next={};snap.docs.forEach(doc=>{const d=doc.data();const a=Math.round(Number(d&&d.amount));
@@ -1219,10 +1618,18 @@ document.getElementById("passform").addEventListener("submit",ev=>{
   ev.preventDefault();
   const v=document.getElementById("passin").value.trim(); if(!v) return;
   PASS=v; document.getElementById("passmsg").textContent="確認中…";
-  gcall({op:"load"}).then(st=>{NEEDPASS=false;lsSet("sg_pass",PASS);document.getElementById("passwall").classList.add("hide");applyState(st);})
+  gcall({op:"load"}).then(st=>{NEEDPASS=false;lsSet("sg_pass",PASS);document.getElementById("passwall").classList.add("hide");applyState(st);askWho();})
     .catch(e=>{PASS="";onErr(e);});
 });
-gcall({op:"load"}).then(st=>{NEEDPASS=false;applyState(st);}).catch(onErr);
+function askWho(){
+  const sa=(window.navigator.standalone===true)||!!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(IS_APP_EARLY&&ios&&!sa) return;   /* iPhone 用 Safari 開：先教加入主畫面，到主畫面 App 裡再選身分 */
+  if(!me&&!NEEDPASS&&!ssGetEarly("sg_browse")) showMeWall();
+}
+gcall({op:"load"}).then(st=>{NEEDPASS=false;applyState(st);askWho();}).catch(onErr);
+(function(){const n=Math.floor(new Date(TODAY+"T00:00:00").getTime()/864e5);document.getElementById("slogan").textContent=SLOGANS[n%SLOGANS.length];
+  if(IS_APP_EARLY) document.getElementById("hlogo").innerHTML='<img src="apple-touch-icon.png" alt="" onerror="this.parentNode.textContent=\'🏠\'">';})();
 setInterval(()=>{ if(document.visibilityState==="visible") poll(); },window.__POLLMS||15000);
 document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") poll(); });
 </script>
