@@ -605,7 +605,7 @@ function pickMe(then){
   MEMBERS.forEach(m=>{const b=document.createElement("button");b.className="sopt";
     b.innerHTML='<span style="color:'+COLOR[m]+'">'+m+'</span><small>'+(m===me?"目前":"")+'</small>';
     b.onclick=()=>{
-      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();if(then)then();};
+      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();pushRepair();if(then)then();};
       if(me&&me!==m){closeSheet();confirmBox("確定換人？","這支手機目前是 "+me+"，要改成 "+m+" 嗎？","改成 "+m,apply);}
       else{closeSheet();apply();}
     };
@@ -1250,12 +1250,17 @@ const OS_ID=window.__OS_APP_ID||"";
 let OS=null, osStarted=false;
 function osInit(){
   if(!IS_APP||!OS_ID||osStarted) return; osStarted=true;
+  // 舊版把 OneSignal 放在另一個 service worker，iPhone 上會拿不到推播權杖；這裡把它清掉
+  try{ navigator.serviceWorker&&navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{
+    if(/push\/onesignal\/$/.test(r.scope)) r.unregister(); })); }catch(e){}
   window.OneSignalDeferred=window.OneSignalDeferred||[];
   OneSignalDeferred.push(async function(sdk){
     try{
-      await sdk.init({appId:OS_ID,serviceWorkerPath:"push/onesignal/OneSignalSDKWorker.js",
-        serviceWorkerParam:{scope:BASE_PATH+"push/onesignal/"}});
-      OS=sdk; pushLogin();
+      await sdk.init({appId:OS_ID,serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:BASE_PATH}});
+      OS=sdk;
+      try{ OS.User.PushSubscription.addEventListener("change",()=>updatePushCard()); }catch(e){}
+      pushLogin();
+      pushRepair();
     }catch(e){}
     updatePushCard();
   });
@@ -1263,17 +1268,26 @@ function osInit(){
   document.head.appendChild(s);
 }
 function pushPerm(){ try{ return (typeof Notification!=="undefined")?Notification.permission:"unsupported"; }catch(e){ return "unsupported"; } }
+function pushOn(){ try{ return !!(OS&&OS.User.PushSubscription.optedIn&&OS.User.PushSubscription.token); }catch(e){ return false; } }
 function pushLogin(){ if(OS&&me){ try{ OS.login(me); }catch(e){} } updatePushCard(); }
+// 手機已經允許通知、但 OneSignal 那邊沒登記成功時，自動補登記
+function pushRepair(){
+  if(!OS||!me||pushPerm()!=="granted"||pushOn()) return;
+  try{ OS.User.PushSubscription.optIn().then(()=>setTimeout(updatePushCard,1500)).catch(()=>{}); }catch(e){}
+}
 function updatePushCard(){
   const c=document.getElementById("pushcard"); if(!c) return;
-  const show=IS_APP&&OS_ID&&STANDALONE&&pushPerm()==="default"&&!lsGet("sg_pushx");
+  const perm=pushPerm();
+  const need=perm==="default"||(perm==="granted"&&OS&&!pushOn());
+  const show=IS_APP&&OS_ID&&STANDALONE&&need&&!lsGet("sg_pushx");
   c.classList.toggle("hide",!show);
   document.getElementById("pushbtn").disabled=!OS;
 }
 document.getElementById("pushbtn").addEventListener("click",()=>{
   if(!OS) return;
   if(!me){ pickMe(()=>document.getElementById("pushbtn").click()); return; }
-  OS.Notifications.requestPermission().then(()=>{ pushLogin(); }).catch(()=>{}).then(updatePushCard);
+  const p=(pushPerm()==="granted")?OS.User.PushSubscription.optIn():OS.Notifications.requestPermission();
+  Promise.resolve(p).then(()=>{ pushLogin(); setTimeout(updatePushCard,1500); }).catch(()=>{}).then(updatePushCard);
 });
 document.getElementById("pushx").addEventListener("click",()=>{ lsSet("sg_pushx","1"); updatePushCard(); });
 setupInstallBar(); osInit(); updatePushCard();
