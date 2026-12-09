@@ -605,7 +605,7 @@ function pickMe(then){
   MEMBERS.forEach(m=>{const b=document.createElement("button");b.className="sopt";
     b.innerHTML='<span style="color:'+COLOR[m]+'">'+m+'</span><small>'+(m===me?"目前":"")+'</small>';
     b.onclick=()=>{
-      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();pushRepair();setTimeout(showDiag,500);if(then)then();};
+      const apply=()=>{me=m;lsSet("sg_me",m);setWho(m);updateMeBtn();renderAll(true);if(typeof pushLogin==="function")pushLogin();pushRepair();if(then)then();};
       if(me&&me!==m){closeSheet();confirmBox("確定換人？","這支手機目前是 "+me+"，要改成 "+m+" 嗎？","改成 "+m,apply);}
       else{closeSheet();apply();}
     };
@@ -1256,7 +1256,6 @@ function osInit(){
   window.OneSignalDeferred=window.OneSignalDeferred||[];
   OneSignalDeferred.push(async function(sdk){
     try{
-      try{ sdk.Debug.setLogLevel("trace"); }catch(e){}
       await sdk.init({appId:OS_ID,serviceWorkerPath:BASE_PATH.replace(/^\//,"")+"sw.js",serviceWorkerParam:{scope:BASE_PATH}});
       OS=sdk;
       try{ OS.User.PushSubscription.addEventListener("change",()=>updatePushCard()); }catch(e){}
@@ -1291,48 +1290,9 @@ document.getElementById("pushbtn").addEventListener("click",()=>{
   Promise.resolve(p).then(()=>{ pushLogin(); setTimeout(updatePushCard,1500); }).catch(()=>{}).then(updatePushCard);
 });
 
-// ── 暫時的通知診斷面板（只在主畫面 App、身分是 Nobel 時顯示）──
-const DBG=[];
-function dbg(){ try{ DBG.push(new Date().toTimeString().slice(0,8)+" "+[...arguments].map(x=>typeof x==="string"?x:JSON.stringify(x)).join(" ").slice(0,300)); if(DBG.length>60)DBG.shift(); }catch(e){} }
-(function(){ ["log","warn","error","info","debug"].forEach(k=>{ const o=console[k]; console[k]=function(){ try{ const t=[...arguments].map(x=>typeof x==="string"?x:(x&&x.message)||JSON.stringify(x)).join(" "); if(/onesignal|push|subscri|service ?worker|vapid|token/i.test(t)) dbg("["+k+"]",t); }catch(e){} return o.apply(console,arguments); }; });
-  window.addEventListener("error",e=>dbg("[錯誤]",e.message)); window.addEventListener("unhandledrejection",e=>dbg("[錯誤]",(e.reason&&e.reason.message)||String(e.reason))); })();
-async function diagText(){
-  const L=[];
-  L.push("網頁時間："+document.lastModified);
-  L.push("主畫面開啟："+STANDALONE+"　通知權限："+pushPerm()+"　身分："+me);
-  try{ const rs=await navigator.serviceWorker.getRegistrations(); L.push("背景程式："+rs.map(r=>r.scope.replace(location.origin,"")+(r.active?"(運作中)":"(未啟動)")).join("、")); 
-    for(const r of rs){ try{ const sub=await r.pushManager.getSubscription(); L.push("  "+r.scope.replace(location.origin,"")+" 原生訂閱："+(sub?"有 "+sub.endpoint.slice(0,40)+"…":"無")); }catch(e){ L.push("  讀原生訂閱失敗："+e.message); } } }catch(e){ L.push("讀背景程式失敗："+e.message); }
-  if(OS){ try{ const p=OS.User.PushSubscription; L.push("OneSignal：optedIn="+p.optedIn+"　token="+(p.token?p.token.slice(0,30)+"…":"無")+"　id="+(p.id||"無")); }catch(e){ L.push("讀 OneSignal 失敗："+e.message); } }
-  else L.push("OneSignal：還沒載入");
-  return L.concat(["── 記錄 ──"],DBG.slice(-40)).join("\n");
-}
-function showDiag(){
-  if(!(IS_APP&&STANDALONE&&me==="Nobel")) return;
-  let box=document.getElementById("diagbox");
-  if(!box){ box=document.createElement("div"); box.id="diagbox";
-    box.style.cssText="margin:16px 12px 90px;padding:10px;border:2px dashed #c77;border-radius:10px;font:12px/1.45 monospace;white-space:pre-wrap;word-break:break-all;background:rgba(255,240,240,.9);color:#333";
-    box.innerHTML='<b>🔧 通知診斷（測試用，之後會拿掉）</b><div style="margin:6px 0;display:flex;gap:6px;flex-wrap:wrap"><button id="dg1" type="button">① 重新登記通知</button><button id="dg2" type="button">② 原生訂閱測試</button><button id="dg3" type="button">重新整理資訊</button></div><div id="dgt">讀取中…</div>';
-    document.body.appendChild(box);
-    const out=()=>diagText().then(t=>document.getElementById("dgt").textContent=t);
-    document.getElementById("dg3").onclick=out;
-    document.getElementById("dg1").onclick=()=>{ dbg("按下 ① 重新登記"); if(!OS){dbg("OneSignal 未載入");out();return;}
-      const go=pushPerm()==="granted"?OS.User.PushSubscription.optIn():OS.Notifications.requestPermission();
-      Promise.resolve(go).then(()=>dbg("① 完成")).catch(e=>dbg("① 失敗：",e&&e.message||e)).then(()=>{ pushLogin(); setTimeout(out,3000); }); };
-    document.getElementById("dg2").onclick=async()=>{ dbg("按下 ② 原生訂閱測試");
-      try{ const r=await navigator.serviceWorker.ready; dbg("ready 背景程式：",r.scope);
-        const old=await r.pushManager.getSubscription(); if(old){ dbg("② 已經有原生訂閱，不用測（代表手機端正常）"); setTimeout(out,300); return; }
-        const key="BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
-        const k=Uint8Array.from(atob(key.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
-        const sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k}); dbg("② 成功：",sub.endpoint.slice(0,50));
-        await sub.unsubscribe(); dbg("② 已取消測試訂閱"); }
-      catch(e){ dbg("② 失敗：",e&&(e.name+" "+e.message)||e); }
-      setTimeout(out,500); };
-    setInterval(out,5000);
-  }
-  diagText().then(t=>document.getElementById("dgt").textContent=t);
-}
+function dbg(){}
 document.getElementById("pushx").addEventListener("click",()=>{ lsSet("sg_pushx","1"); updatePushCard(); });
-setupInstallBar(); osInit(); updatePushCard(); setTimeout(showDiag,2500);
+setupInstallBar(); osInit(); updatePushCard(); 
 </script>
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{});});}
