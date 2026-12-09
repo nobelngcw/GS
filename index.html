@@ -1257,7 +1257,7 @@ function osInit(){
   OneSignalDeferred.push(async function(sdk){
     try{
       try{ sdk.Debug.setLogLevel("trace"); }catch(e){}
-      await sdk.init({appId:OS_ID,serviceWorkerPath:"sw.js",serviceWorkerParam:{scope:BASE_PATH}});
+      await sdk.init({appId:OS_ID,serviceWorkerPath:BASE_PATH.replace(/^\//,"")+"sw.js",serviceWorkerParam:{scope:BASE_PATH}});
       OS=sdk;
       try{ OS.User.PushSubscription.addEventListener("change",()=>updatePushCard()); }catch(e){}
       pushLogin();
