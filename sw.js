@@ -1,6 +1,6 @@
-/* 時光屋家務 service worker（版本 049ed8ec7d）
+/* 時光屋家務 service worker（版本 0d9f9e9ba6）
    畫面檔案：先抓網路上最新的，沒網路才用快取；資料 API（Google）不經過這裡。 */
-const CACHE = "timehouse-049ed8ec7d";
+const CACHE = "timehouse-0d9f9e9ba6";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
