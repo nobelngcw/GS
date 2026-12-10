@@ -404,6 +404,8 @@ header{background:var(--bg)}
 .rw{background:var(--card);padding:15px;margin-bottom:12px}
 .rw h3{font-size:1.02rem}
 .rw .h3sub{font-size:.72rem;color:var(--muted);margin:2px 0 12px}
+.progline{display:flex;justify-content:space-between;font-size:.78rem;margin-top:12px;color:var(--ink)}
+.progline b{font-variant-numeric:tabular-nums}
 .big{font-size:2.1rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
 .prov{font-size:.68rem;font-weight:800;color:var(--gold);background:var(--gold-bg);border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .track{position:relative;height:12px;border-radius:7px;background:var(--line);margin:22px 0 30px}
@@ -757,7 +759,7 @@ function updateMeBtn(){const b=document.getElementById("mebtn");
 function pickMe(then){showMeWall("",then);}
 /* ---------- 身分：選人＋4 位數密碼 ---------- */
 const SLOGANS=["家事人人有份，獎金人人有份 💰","地板不會自己變乾淨，但你會 😎","早做早輕鬆，晚做被罰款 🐷","分工合作，旅遊基金越養越肥 ✈️"];
-const WALL_T="時光屋沒有隱形人 👀", WALL_S="大家一起顧好這個家，時光屋的英雄就是你 🦸";
+const WALL_T="歡迎回到時光屋 🏡", WALL_S="大家一起顧好這個家，時光屋的英雄就是你 🦸";
 let wallThen=null;
 function showMeWall(msg,then){
   wallThen=then||null;
@@ -1237,6 +1239,16 @@ function rw(box,title,sub){const c=document.createElement("div");c.className="rw
 const BADGE={5:"🔥",10:"⭐",20:"💎",50:"👑"};
 function badgeStr(p){const c={};(p.badges||[]).forEach(b=>{const k=b.n%50===0?50:b.n;c[k]=(c[k]||0)+1;});
   return [5,10,20,50].filter(k=>c[k]).map(k=>BADGE[k]+(c[k]>1?"×"+c[k]:"")).join(" ");}
+/* 本月完成進度：整個月要做的項目裡，已經做完幾項（請假、用券跳過不算） */
+function monthProgress(pk){
+  let done=0,total=0,wait=0;
+  Object.keys(EFF).forEach(d=>{ if(d.slice(0,7)!==pk||!started(d)) return;
+    EFF[d].forEach(x=>{ if(x.ghost) return; const inf=infoOf(x.key); if(!inf) return;
+      if(inf.leave||inf.st==="vskip") return;
+      total++; if(inf.st==="ontime"||inf.st==="late") done++;
+      else if(inf.st==="pending"&&d<TODAY) wait++; }); });
+  return {done:done,total:total,wait:wait};
+}
 function renderStats(){
   const box=document.getElementById("stats"); box.innerHTML="";
   if(!SCORE||!CFG){box.innerHTML='<div class="empty">讀取中…</div>';return;}
@@ -1249,7 +1261,9 @@ function renderStats(){
   if(!isFeb){
     const r=fam.rate==null?0:fam.rate;
     const head=document.createElement("div");
-    head.innerHTML='<span class="big">'+pct(fam.rate)+'</span><span class="prov">暫定</span><div class="h3sub" style="margin:6px 0 0">'+(fam.den?fam.on+" / "+fam.den+" 項準時":"還沒有到期的項目")+'</div>';
+    const pg=monthProgress(pk);
+    head.innerHTML='<span class="big">'+pct(fam.rate)+'</span><span class="prov">暫定</span><div class="h3sub" style="margin:6px 0 0">'+(fam.den?"有結果的 "+fam.den+" 項中，"+fam.on+" 項準時":"還沒有項目有結果")+(pg.wait?" · 還有 "+pg.wait+" 項在寬限中，還沒算進來":"")+'</div>'+
+      '<div class="progline"><span>📋 本月完成進度</span><b>'+pg.done+' / '+pg.total+' 項</b></div><div class="thin" style="height:7px"><i style="width:'+(pg.total?Math.round(pg.done/pg.total*100):0)+'%;background:var(--accent)"></i></div>';
     c1.appendChild(head);
     const tr=document.createElement("div"); tr.className="track";
     let h='<i style="width:'+Math.round(r*100)+'%"></i>';
