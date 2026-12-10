@@ -19,7 +19,7 @@
 <style>
 /* 家務行事曆 v3 · 四人共享 · 月曆/清單/統計 · 人名=顏色 */
 :root{
-  --bg:#FAF6EE; --card:#ffffff; --ink:#3b3631; --muted:#9a9184; --line:#ece4d6;
+  --bg:#FAF6EE; --card:#ffffff; --ink:#3b3631; --muted:#756c61; --line:#ece4d6;
   --accent:#6E9E86; --accent-bg:#e9f1ec; --gold:#C49A3A; --gold-bg:#fbf3df;
   --today:#fff6e2; --todayline:#E0A84F; --over:#d0614f; --over-bg:#fbece8;
   --nobel:#4F8FB5; --junjun:#D27453; --hans:#5E9B67; --aiying:#9D6BB8; --rot:#8a8277;
@@ -190,7 +190,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .sopt small{color:var(--muted);font-weight:500;font-size:.76rem;text-align:right}
 .sopt:disabled{opacity:.45;cursor:default}
 .sopt.skip{color:var(--over)}
-.snote{font-size:.78rem;color:var(--over);background:var(--over-bg);border-radius:10px;padding:9px 12px;margin-bottom:10px}
+.snote{font-size:.85rem;color:var(--ink);background:var(--warn-bg);border-radius:10px;padding:9px 12px;margin-bottom:10px}
 .sopt.undo{color:var(--accent)}
 .spick{display:flex;gap:8px;align-items:center;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px}
 .spick label{font-size:.9rem;font-weight:700;flex:0 0 auto}
@@ -268,7 +268,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .setbtn:disabled{opacity:.4;cursor:default}
 .mfund{font-size:.75rem;color:var(--over);font-weight:700}
 .ptxt{flex:1;font-size:.78rem}
-.latep{display:block;font-size:.75rem;color:var(--over);font-weight:700;text-align:right}
+.latep{display:block;font-size:.75rem;color:var(--muted);font-weight:700;text-align:right}
 .jl{padding:9px 0;border-top:1px solid var(--line)}
 .jl:first-of-type{border-top:none}
 .jl1{display:flex;align-items:center;gap:8px}
@@ -367,7 +367,7 @@ header{background:var(--bg)}
 .mbtn.on{background:var(--accent);border-color:var(--accent)}
 .day,.mcard,.jcard,.statcard,.pcard,.calgrid,.rw{border:none;box-shadow:var(--shadow);border-radius:16px}
 .day.today{box-shadow:0 0 0 2px var(--todayline) inset,var(--shadow)}
-.cb{width:34px;height:34px;border-radius:50%;border:2px dashed var(--accent);color:var(--accent);opacity:.9;font-size:1rem;background:var(--accent-bg)}
+.cb{width:40px;height:40px;flex:0 0 auto;border-radius:50%;border:2px dashed var(--accent);color:var(--accent);opacity:.9;font-size:1rem;background:var(--accent-bg)}
 .cb:not(.done){color:transparent}
 .cb:not(.done):hover{color:var(--accent)}
 .cb.done{border-style:solid;background:var(--accent);border-color:var(--accent);color:#fff}
@@ -929,9 +929,19 @@ function openSheet(day,x){
   const owner=ownerName(x.e[2]);
   const limit=NEXT[x.key];
   const sh=newSheet(x.e[0]+" "+x.e[1],"原本 "+fmt(x.d0)+" · "+ownerLabel(x.e[2])+(limit?" · 下一次 "+fmt(limit):""));
-  /* 代工區 */
   const d=dealOf(x.key);
-  section(sh,"💰 代工");
+  if(!me||me!==owner){
+    dealSection(sh,day,x,owner,d);
+    const nt=document.createElement("div"); nt.className="srange"; nt.style.marginTop="12px";
+    nt.textContent="改期、跳過、用券只有 "+owner+" 本人可以操作。"; sh.appendChild(nt); addCancel(sh); return;
+  }
+  rescheduleSection(sh,day,x,limit);
+  voucherSection(sh,x);
+  dealSection(sh,day,x,owner,d);
+  addCancel(sh);
+}
+function dealSection(sh,day,x,owner,d){
+  section(sh,"🤝 找人代工");
   if(d&&d.status!=="declined"){
     const box=document.createElement("div"); box.className="dealbox";
     if(d.status==="accepted") box.innerHTML="<b>"+esc(d.doer)+"</b> 代工中，做完 "+esc(d.payer)+" 付 <b>"+money(d.price)+"</b>";
@@ -974,36 +984,36 @@ function openSheet(day,x){
     go.onclick=()=>{createDeal(x.key,{payer:owner,doer:me,open:false,turn:owner,price:price});closeSheet();};
     go.disabled=true; sh.appendChild(go);
   }
-  if(!me||me!==owner){
-    const nt=document.createElement("div"); nt.className="srange"; nt.style.marginTop="12px";
-    nt.textContent="改期、跳過、用券只有 "+owner+" 本人可以操作。"; sh.appendChild(nt); addCancel(sh); return;
-  }
-  /* 用券 */
-  voucherSection(sh,x);
-  /* 改期區 */
+}
+function rescheduleSection(sh,day,x,limit){
   section(sh,"📅 改期");
   const base=day>TODAY?day:TODAY;
   const maxD=limit?addDays(limit,-1):END;
   const half=isHalf(x.e[1]); const price=skipPrice(x.e[1]); const busy=activeDeal(x.key);
+  if(busy){const nt=document.createElement("div");nt.className="srange";nt.textContent="有代工進行中，要先取消代工才能改期或跳過。";sh.appendChild(nt);return;}
   const li=lateInfo(day,x);
-  if(li&&li.kind==="grace"){const nt=document.createElement("div");nt.className="snote";nt.style.color="var(--todayline)";nt.style.background="var(--today)";
-    nt.textContent="寬限到 "+fmt(li.dl)+"，之前做完都不罰。真的沒空可以先跳過（付 "+money(price)+"），放到寬限結束會自動跳過（付 "+money(latePrice(x.e[1]))+"）。";sh.appendChild(nt);}
-  const canSkip=!half&&!busy;
-  function doSkip(){closeSheet();confirmBox("跳過這次要付 "+money(price),ownerName(x.e[2])+" 會欠撲滿 "+money(price)+"。找人代工可能比較划算。","確定跳過，付 "+money(price),()=>setMove(x.key,{skip:true}));}
-  if(addDays(base,1)>maxD){const nt=document.createElement("div");nt.className="snote";
-    nt.textContent="下一次（"+fmt(limit)+"）已經到了，往後改會撞在一起，只能跳過（付 "+money(price)+"）或找人代工。";sh.appendChild(nt);}
-  const atToday=base===TODAY;
-  [[atToday?"明天":"隔天",1],[atToday?"後天":"隔兩天",2],["延一週",7]].forEach(([name,n])=>{
-    const to=addDays(base,n); const ok=to<=maxD; const asSkip=!ok&&n===7&&limit&&canSkip;
-    const b=document.createElement("button"); b.className="sopt"; b.disabled=!ok&&!asSkip;
-    const l=document.createElement("span"); l.textContent=name;
-    const r=document.createElement("small"); r.textContent=ok?fmt(to):asSkip?"＝跳過這次，付 "+money(price):"會碰到下一次";
-    b.appendChild(l); b.appendChild(r);
-    b.onclick=()=>{if(asSkip){doSkip();return;} setMove(x.key,{to:to});closeSheet();};
-    sh.appendChild(b);
-  });
+  const inGrace=day<TODAY;
+  const canSkip=!half;
+  function doSkip(){closeSheet();confirmBox("跳過這次要付 "+money(price),ownerName(x.e[2])+" 會付 "+money(price)+" 進撲滿。找人代工可能比較划算喔。","確定跳過，付 "+money(price),()=>setMove(x.key,{skip:true}));}
+  if(inGrace){
+    const nt=document.createElement("div");nt.className="snote";
+    nt.textContent=li&&li.kind==="grace"?"寬限到 "+fmt(li.dl)+"，這段時間做完都算準時。已經在寬限中，不能再改期；需要更多時間可以用延期券。":
+      li&&li.kind==="late"?"寬限已經過了，今晚系統會自動跳過（付 "+money(latePrice(x.e[1]))+" 進撲滿）。現在做完打勾還來得及！":"已經過了日期，不能再改期。";
+    sh.appendChild(nt);
+    if(li&&li.kind==="late") return;
+  }else{
+    const atToday=base===TODAY;
+    const opts=[[atToday?"明天":"隔天",1],[atToday?"後天":"隔兩天",2],["延一週",7]].filter(([n,k])=>addDays(base,k)<=maxD);
+    if(!opts.length&&addDays(base,1)>maxD){const nt=document.createElement("div");nt.className="snote";
+      nt.textContent="下一次（"+fmt(limit)+"）快到了，沒辦法再往後改。";sh.appendChild(nt);}
+    opts.forEach(([name,n])=>{const to=addDays(base,n);
+      const b=document.createElement("button"); b.className="sopt";
+      b.innerHTML='<span>'+name+'</span><small>'+fmt(to)+'</small>';
+      b.onclick=()=>{setMove(x.key,{to:to});closeSheet();}; sh.appendChild(b);});
+  }
   const prev=PREV[x.key];
   let minD=TODAY; if(prev&&addDays(prev,1)>minD) minD=addDays(prev,1);
+  if(!inGrace&&minD<maxD){
   const pk=document.createElement("div"); pk.className="spick";
   const lb=document.createElement("label"); lb.setAttribute("for","pickdate"); lb.textContent="選日期";
   const inp=document.createElement("input"); inp.type="date"; inp.id="pickdate"; inp.min=minD; inp.max=maxD;
@@ -1013,20 +1023,20 @@ function openSheet(day,x){
     if(v===x.d0) setMove(x.key,null); else setMove(x.key,{to:v}); closeSheet();};
   pk.appendChild(lb); pk.appendChild(inp); pk.appendChild(go); sh.appendChild(pk);
   const rg=document.createElement("div"); rg.className="srange";
-  rg.textContent=minD>maxD?"沒有可以改的日期":"可選 "+fmt(minD)+" ～ "+fmt(maxD)+"（可提前）"; sh.appendChild(rg);
+  rg.textContent="可選 "+fmt(minD)+" ～ "+fmt(maxD)+"（也可以提前）"; sh.appendChild(rg);
+  }
   if(canSkip){
     const sk=document.createElement("button"); sk.className="sopt skip";
     sk.innerHTML='<span>跳過這次</span><small>付 '+money(price)+' 進撲滿</small>';
     sk.onclick=doSkip; sh.appendChild(sk);
   }else{
     const nt=document.createElement("div"); nt.className="srange";
-    nt.textContent=half?"半年一次的項目不能跳過，可以改期或找人代工。":"有代工進行中，要先取消代工才能跳過。";
+    nt.textContent="半年一次的項目不能跳過，可以改期或找人代工。";
     sh.appendChild(nt);
   }
   if(x.moved){const ud=document.createElement("button");ud.className="sopt undo";
     ud.innerHTML='<span>取消改期</span><small>回到 '+fmt(x.d0)+'</small>';
     ud.onclick=()=>{setMove(x.key,null);closeSheet();}; sh.appendChild(ud);}
-  addCancel(sh);
 }
 function counterSheet(d){
   const it=ITEM[d.key];
@@ -1055,13 +1065,22 @@ function voucherBlock(x,k){
   if(isDone(x)) return "已經做完";
   if(half) return k==="delay"?"半年項目不會被罰，不用延期":"半年項目不能跳過";
   if(activeDeal(x.key)) return "有代工進行中，要先取消代工";
-  if(inf&&inf.st&&inf.st!=="pending") return "這項已經結束";
+  if(inf&&inf.st&&inf.st!=="pending") return inf.st==="overdue"?"寬限已經過了":"這項已經結束";
   if(inf&&inf.dl&&TODAY>inf.dl) return "已經過了期限";
   if(k==="delay"&&inf&&inf.delay) return "已經用過延期券";
   if(inf&&inf.leave&&k!=="delay") return "";
   return "";
 }
 function voucherSection(sh,x){
+  const usable=VDEF.some(([k])=>!voucherBlock(x,k)&&(myPoints()>=vcost(k)||(k==="free"&&myTickets()>0)));
+  if(!usable){
+    if(isHalf(x.e[1])||isDone(x)) return;
+    section(sh,"🎟️ 用券");
+    const nt=document.createElement("div"); nt.className="srange";
+    const blk=voucherBlock(x,"delay");
+    nt.textContent=blk&&blk!=="已經用過延期券"?blk:"你有 "+fmtPts(myPoints())+" 點，存到 "+vcost("delay")+" 點就能換 ⏳ 延期券、"+vcost("free")+" 點換 🎟️ 免做券。準時做完就有點數喔！";
+    sh.appendChild(nt); return;
+  }
   section(sh,"🎟️ 用券（你有 "+fmtPts(myPoints())+" 點"+(myTickets()?"、免做券 "+myTickets()+" 張":"")+"）");
   VDEF.forEach(([k,name,desc])=>{
     const block=voucherBlock(x,k); const cost=vcost(k); const ticket=k==="free"&&myTickets()>0;
@@ -1298,11 +1317,12 @@ function rulesSheet(){
   const sh=newSheet("📖 時光屋怎麼玩","花 1 分鐘看完就懂了");
   const L=[["✅","做完就打勾","只有負責的人能打勾。勾錯了，當天可以按「復原」。"],
     ["⏰","每一項都有寬限期","到了日期還沒做也別緊張，寬限期內做完都算準時。每一項都會寫「寬限到幾號」。"],
-    ["🐷","寬限過了會自動跳過","過了寬限期，系統會自動跳過，付 1.5 倍到撲滿。不想做也可以自己先「跳過」，只付 1 倍。"],
+    ["🐷","寬限過了會自動跳過","過了寬限期，系統會自動跳過，付 "+MULT+" 倍到撲滿。真的不想做，也可以自己先「跳過」，只付 1 倍。撲滿的錢月底會變成全家的獎金。"],
     ["🤝","沒空就找人代工","按項目右邊的「⋯」，出個價請家人幫忙。成交後 3 天內做完就好。"],
-    ["⭐","做完賺點數","準時做完拿全部點數，寬限期內做完拿一半。點數可以換延期券、免做券、後悔藥。"],
-    ["🎁","全家一起拿獎金","全家準時率達到 75%、85%、97%，就有 $500、$3,000、$5,000 的聚餐基金，每月 15 號結算。"],
-    ["🏖️","有事可以請假","每人每月最多 7 天，從右上角「我」請。請假期間不罰。"]];
+    ["⭐","做完賺點數","準時做完拿全部點數，寬限期內做完拿一半。點數可以換 ⏳ 延期券（"+vcost("delay")+" 點）、🎟️ 免做券（"+vcost("free")+" 點）、💊 後悔藥（"+vcost("regret")+" 點）。"],
+    ["🎁","全家一起拿獎金",(()=>{const t=(CFG&&CFG.tiers)||[{min:.75,amount:500},{min:.85,amount:3000},{min:.97,amount:5000}];
+      return "全家準時率達到 "+t.map(x=>Math.round(x.min*100)+"%").join("、")+"，就有 "+t.map(x=>money(x.amount)).join("、")+" 的聚餐基金，每月 15 號自動結算。二月過年回家，不罰也不算。";})()],
+    ["🏖️","有事可以請假","每人每月最多 "+((CFG&&CFG.leaveMax)||7)+" 天，從右上角「我」請，要在項目到期前請。請假期間不罰。"]];
   const box=document.createElement("div"); box.className="rules";
   L.forEach(([i,t,d])=>{const r=document.createElement("div");r.className="rule";r.innerHTML='<span class="ri">'+i+'</span><div><b>'+t+'</b><span>'+d+'</span></div>';box.appendChild(r);});
   sh.appendChild(box); lsSet("sg_rules","1"); addCancel(sh,"我懂了 👍");
@@ -1401,7 +1421,10 @@ function leaveSheet(){
       if(ownerName(x.e[2])===me&&!acceptedDoer(x.key)) mine.push([d,x]); else if(acceptedDoer(x.key)===me) helping.push([d,x]);});
     const n=a&&z?Math.round((new Date(z+"T00:00:00")-new Date(a+"T00:00:00"))/864e5)+1:0;
     info.innerHTML=n+" 天"+(mine.length?" · 這段期間你有 "+mine.length+" 項家事":"")+(helping.length?'<br><b style="color:var(--over)">⚠️ 你接了 '+helping.length+' 個代工在這段期間，要先還回去，不然還是要負責喔</b>':"");
-    go.disabled=!(a&&z&&a>=TODAY);
+    let over=false; const cnt={}; for(let dd=a;dd&&dd<=z;dd=addDays(dd,1)){const ym=dd.slice(0,7);cnt[ym]=(cnt[ym]||0)+1;}
+    Object.keys(cnt).forEach(ym=>{if(cnt[ym]+leaveUsed(me,ym)>max) over=true;});
+    if(over) info.innerHTML+='<br><b style="color:var(--warn)">超過每月 '+max+' 天的上限了，縮短一點吧</b>';
+    go.disabled=!(a&&z&&a>=TODAY)||over;
     go.onclick=()=>{closeSheet();push({op:"leave",from:a,to:z}).then(()=>{ if(mine.length) leaveAsk(mine); });toast("🏖️ 請假送出，玩得開心！");};
   };
   f.onchange=upd; t.onchange=upd; upd(); sh.appendChild(go);
@@ -1588,8 +1611,9 @@ function renderMoney(){
     r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
   if(!any){const e=document.createElement("div");e.className="jempty";e.textContent="目前沒有欠款";c2.appendChild(e);}
   // 每個人
-  const c1=mcard(box,"👤 每個人","代工收支：正數＝別人欠他，負數＝他欠別人");
-  MEMBERS.forEach(m=>{const v=L.net[m];const f=Math.max(0,L.fundOwe[m]);const r=document.createElement("div");r.className="mrow";
+  const anyNet=MEMBERS.some(m=>L.net[m]||Math.max(0,L.fundOwe[m]));
+  const c1=anyNet?mcard(box,"👤 每個人","代工收支：正數＝別人欠他，負數＝他欠別人"):null;
+  if(c1) MEMBERS.forEach(m=>{const v=L.net[m];const f=Math.max(0,L.fundOwe[m]);const r=document.createElement("div");r.className="mrow";
     r.innerHTML='<span class="mname" data-o="'+m+'">'+m+'</span>'+(f?'<span class="mfund">欠撲滿 '+money(f)+'</span>':'')+
       '<span class="mamt '+(v>0?"pos":v<0?"neg":"zero")+'">'+(v>0?"+":v<0?"−":"")+money(Math.abs(v))+'</span>';
     c1.appendChild(r);});
@@ -1763,7 +1787,7 @@ const ERRTXT={NOTYOURS:"這不是你的項目喔 🙂",UNDOLOCK:"已經過了一
   NOPOINTS:"點數不夠喔",TOOLATE:"已經過了期限",USED:"已經用過了",REGRETLATE:"超過 7 天，不能吃後悔藥了",REGRETMONTH:"這個月已經用過後悔藥",
   LEAVEMAX:"超過每月請假上限",LEAVEPAST:"不能補請過去的假",LEAVEOVERLAP:"跟已經請的假重疊了",LEAVESTARTED:"已經開始的假不能取消",
   NOTYOURTURN:"現在輪不到你回覆",ACCEPTED:"這張代工單已經成交了",DONE:"這項已經做完了",SKIPPED:"這項已經跳過了",AUTOFINE:"系統罰款不能復原，可以用後悔藥",
-  VOUCHERUSED:"用券跳過不能復原",NOTFINED:"這項沒有被罰",NOTPENDING:"這項已經結束了",ALREADYSKIP:"這項已經跳過了",BADPRICE:"金額不對"};
+  VOUCHERUSED:"用券跳過不能復原",NOTFINED:"這項沒有被罰",NOTPENDING:"這項已經結束了",INGRACE:"已經在寬限中，不能再改期，可以用延期券",ALREADYSKIP:"這項已經跳過了",BADPRICE:"金額不對"};
 function onErr(e){
   const m=String(e&&e.message||e);
   if(/NOWHO/.test(m)){TOKEN="";lsSet("sg_tok",null);me=null;updateMeBtn();showMeWall("身分過期了，請重新輸入密碼");poll(true);return;}
