@@ -79,9 +79,9 @@ header{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0 8px;
 .htop{display:flex;align-items:center;gap:8px}
 h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .mebtn{margin-left:auto}
-.todaybtn{font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--todayline);background:var(--today);color:var(--todayline);cursor:pointer}
-.sub{font-size:.72rem;color:var(--muted);margin-top:2px}
-.status{font-size:.68rem;margin-top:3px;padding:2px 8px;border-radius:10px;display:inline-block;background:var(--rot-bg);color:var(--muted)}
+.todaybtn{font-size:.75rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--todayline);background:var(--today);color:var(--todayline);cursor:pointer}
+.sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.status{font-size:.75rem;margin-top:3px;padding:2px 8px;border-radius:10px;display:inline-block;background:var(--rot-bg);color:var(--muted)}
 .status.live{background:var(--hans-bg);color:var(--hans);font-weight:700}
 .tabs{display:flex;gap:6px;margin-top:9px}
 .tbtn{flex:1;min-width:0;font-size:.76rem;font-weight:800;padding:8px 0;white-space:nowrap;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
@@ -114,16 +114,14 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
   <div class="htop">
     <h1><span id="hlogo">🏠</span>時光屋公共空間維護</h1>
     <button class="mebtn" id="mebtn">我是誰？</button>
-    <button class="todaybtn" id="todaybtn" style="margin-left:0">今天</button>
   </div>
   <div class="slogan" id="slogan"></div>
   <div id="status" class="status hide">連線中…</div>
   <div id="pushcard" class="pushcard hide"><span>🔔 <b>開啟通知</b>：每天提醒你今天的家務、有人找你代工也會通知</span>
     <button id="pushbtn" type="button">開啟</button><button id="pushx" type="button" aria-label="關閉">✕</button></div>
   <div class="tabs" id="tabs">
-    <button class="tbtn on" data-v="cal">🗓️ 月曆</button>
-    <button class="tbtn" data-v="list">📋 清單</button>
-    <button class="tbtn" data-v="jobs">🤝 接單</button>
+    <button class="tbtn on" data-v="home">🏠 今天</button>
+    <button class="tbtn" data-v="cal">🗓️ 月曆</button>
     <button class="tbtn" data-v="stats">🎁 獎勵</button>
     <button class="tbtn" data-v="money">💰 帳本</button>
   </div>
@@ -139,8 +137,12 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
     <button class="mbtn" data-m="2027-01">1月</button>
     <button class="mbtn" data-m="2027-02">2月</button>
     <button class="mbtn" data-m="2027-03">3月</button>
+    <div class="seg" id="calmode"><button data-c="cal" class="on">月曆</button><button data-c="list">清單</button></div>
   </div>
+  <button class="todaybtn hide" id="todaybtn">回到今天</button>
 </header>
+<div id="leavestrip"></div>
+<div id="home"></div>
 
 <style>
 .day{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:10px}
@@ -149,9 +151,9 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .dnum{font-size:1.05rem;font-weight:900}
 .ddow{font-size:.8rem;color:var(--muted);font-weight:700}
 .ddow.we{color:var(--junjun)}
-.dprog{margin-left:auto;font-size:.72rem;font-weight:800;color:var(--muted)}
+.dprog{margin-left:auto;font-size:.75rem;font-weight:800;color:var(--muted)}
 .dprog.done{color:var(--hans)}
-.dtoday{font-size:.66rem;font-weight:800;color:var(--todayline);background:var(--card);padding:2px 7px;border-radius:8px}
+.dtoday{font-size:.75rem;font-weight:800;color:var(--todayline);background:var(--card);padding:2px 7px;border-radius:8px}
 .task{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid var(--line)}
 .task:first-child{border-top:none}
 .task.over{background:var(--over-bg)}
@@ -160,14 +162,14 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .tmid{flex:1;min-width:0}
 .tname{font-size:.9rem;font-weight:500}
 .task.done .tname{text-decoration:line-through;color:var(--muted)}
-.tmeta{font-size:.68rem;color:var(--muted);margin-top:1px;display:flex;gap:6px;flex-wrap:wrap}
+.tmeta{font-size:.75rem;color:var(--muted);margin-top:1px;display:flex;gap:6px;flex-wrap:wrap}
 .overtag{color:var(--over);font-weight:800}
 .gracetag{color:var(--todayline);font-weight:800}
 .nofinetag{color:var(--muted);font-weight:800}
-.hol{font-size:.7rem;font-weight:800;color:var(--over);background:rgba(220,60,60,.1);padding:1px 7px;border-radius:9px}
+.hol{font-size:.75rem;font-weight:800;color:var(--over);background:rgba(220,60,60,.1);padding:1px 7px;border-radius:9px}
 .cell .hl{font-size:.52rem;font-weight:800;color:var(--over);line-height:1;margin-top:1px;white-space:nowrap}
 .cell.holi .cn,.cell.holi.allzero .cn{color:var(--over)}
-.owner{flex:0 0 auto;font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:12px}
+.owner{flex:0 0 auto;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:12px}
 .owner[data-o="Nobel"]{color:var(--nobel);background:var(--nobel-bg)}
 .owner[data-o="君君"]{color:var(--junjun);background:var(--junjun-bg)}
 .owner[data-o="Hans"]{color:var(--hans);background:var(--hans-bg)}
@@ -183,7 +185,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:85vh;overflow-y:auto}
 .sheet h3{font-size:1rem;font-weight:800}
-.ssub{font-size:.74rem;color:var(--muted);margin:2px 0 12px}
+.ssub{font-size:.75rem;color:var(--muted);margin:2px 0 12px}
 .sopt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:var(--font);font-size:.9rem;font-weight:700;margin-bottom:8px;cursor:pointer;text-align:left}
 .sopt small{color:var(--muted);font-weight:500;font-size:.76rem;text-align:right}
 .sopt:disabled{opacity:.45;cursor:default}
@@ -195,22 +197,22 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .spick input{flex:1;min-width:0;font-family:var(--font);font-size:.9rem;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .spick button{flex:0 0 auto;font-family:var(--font);font-size:.8rem;font-weight:800;padding:7px 12px;border-radius:9px;border:none;background:var(--accent);color:#fff;cursor:pointer}
 .spick button:disabled{opacity:.4}
-.srange{font-size:.72rem;color:var(--muted);margin:-4px 4px 10px}
+.srange{font-size:.75rem;color:var(--muted);margin:-4px 4px 10px}
 .scancel{width:100%;padding:11px;border:none;border-radius:12px;background:var(--bg);color:var(--muted);font-family:var(--font);font-size:.88rem;font-weight:700;cursor:pointer;margin-top:4px}
-.mebtn{font-size:.74rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
+.mebtn{font-size:.75rem;font-weight:800;padding:5px 11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .mebtn[data-o]{color:#fff;border-color:transparent}
 .mebtn[data-o="Nobel"]{background:var(--nobel)} .mebtn[data-o="君君"]{background:var(--junjun)}
 .mebtn[data-o="Hans"]{background:var(--hans)} .mebtn[data-o="艾穎"]{background:var(--aiying)}
 .tbtn .badge{display:inline-block;min-width:17px;height:17px;line-height:17px;border-radius:9px;background:var(--over);color:#fff;font-size:.66rem;margin-left:4px;padding:0 4px}
 .more{line-height:1.15}
-.dealline{display:block;font-size:.7rem;font-weight:800;margin-top:2px}
+.dealline{display:block;font-size:.75rem;font-weight:800;margin-top:2px}
 .dealline.acc{color:var(--hans)} .dealline.wait{color:var(--todayline)} .dealline.open{color:var(--accent)} .dealline.no{color:var(--over)}
 .inbox{background:var(--card);border:1.5px solid var(--todayline);border-radius:14px;padding:10px 12px;margin:13px 0 10px}
 .inbox h4{font-size:.84rem;font-weight:800;margin-bottom:6px}
 .req{border-top:1px solid var(--line);padding:9px 0}
 .req:first-of-type{border-top:none}
 .req .rt{font-size:.86rem;font-weight:700}
-.req .rs{font-size:.72rem;color:var(--muted);margin-top:1px}
+.req .rs{font-size:.75rem;color:var(--muted);margin-top:1px}
 .req .rp{font-size:1rem;font-weight:900;color:var(--accent)}
 .rbtns{display:flex;gap:6px;margin-top:7px}
 .rbtns button{flex:1;height:36px;border-radius:10px;font-family:var(--font);font-size:.8rem;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
@@ -230,7 +232,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .money{margin-top:13px}
 .mcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .mcard h3{font-size:.88rem;font-weight:800}
-.mcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 12px}
+.mcard .h3sub{font-size:.75rem;color:var(--muted);margin:2px 0 12px}
 .mrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
 .mrow:first-of-type{border-top:none}
 .mname{font-weight:800;font-size:.84rem;width:52px;flex:0 0 auto}
@@ -244,12 +246,12 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .mlog:first-of-type{border-top:none}
 .mlog .ml1{flex:1}
 .mlog .ml2{font-weight:800;font-variant-numeric:tabular-nums}
-.bonus{display:inline-block;font-size:.66rem;font-weight:800;color:var(--hans);background:var(--hans-bg);border-radius:8px;padding:1px 6px;margin-left:4px}
+.bonus{display:inline-block;font-size:.75rem;font-weight:800;color:var(--hans);background:var(--hans-bg);border-radius:8px;padding:1px 6px;margin-left:4px}
 .nbar{display:block;width:100%;margin:13px 0 0;padding:11px 14px;border-radius:12px;border:1.5px solid var(--todayline);background:var(--today);color:var(--ink);font-family:var(--font);font-size:.86rem;font-weight:800;text-align:left;cursor:pointer}
 #jobs{margin-top:13px}
 .jcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
 .jcard h3{font-size:.9rem;font-weight:800}
-.jcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 8px}
+.jcard .h3sub{font-size:.75rem;color:var(--muted);margin:2px 0 8px}
 .jempty{font-size:.8rem;color:var(--muted);padding:8px 0}
 .fold{display:block;width:100%;text-align:left;margin-top:6px;padding:9px 0;border:none;border-top:1px dashed var(--line);background:none;color:var(--muted);font-family:var(--font);font-size:.8rem;font-weight:700;cursor:pointer}
 .jrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
@@ -259,27 +261,27 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .jprice{font-weight:900;color:var(--hans);font-variant-numeric:tabular-nums}
 .fund{display:flex;gap:12px;margin-bottom:10px}
 .fund>div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
-.flab{font-size:.7rem;color:var(--muted)}
+.flab{font-size:.75rem;color:var(--muted)}
 .fcash{font-size:1.4rem;font-weight:900;color:var(--accent);font-variant-numeric:tabular-nums}
 .fdue{font-size:1.4rem;font-weight:900;color:var(--over);font-variant-numeric:tabular-nums}
 .setbtn.wide{width:100%;height:40px;margin-top:4px}
 .setbtn:disabled{opacity:.4;cursor:default}
-.mfund{font-size:.72rem;color:var(--over);font-weight:700}
+.mfund{font-size:.75rem;color:var(--over);font-weight:700}
 .ptxt{flex:1;font-size:.78rem}
-.latep{display:block;font-size:.66rem;color:var(--over);font-weight:700;text-align:right}
+.latep{display:block;font-size:.75rem;color:var(--over);font-weight:700;text-align:right}
 .jl{padding:9px 0;border-top:1px solid var(--line)}
 .jl:first-of-type{border-top:none}
 .jl1{display:flex;align-items:center;gap:8px}
-.jk{font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--hans-bg);color:var(--hans)}
+.jk{font-size:.75rem;font-weight:800;padding:2px 8px;border-radius:8px;background:var(--hans-bg);color:var(--hans)}
 .jk.rev{background:var(--rot-bg);color:var(--muted)}
 .jk.pen{background:var(--over-bg);color:var(--over)}
 .jk.out{background:var(--nobel-bg);color:var(--nobel)}
 .ja{margin-left:auto;font-weight:900;font-size:.88rem;font-variant-numeric:tabular-nums}
 .jd{font-size:.8rem;margin-top:3px}
-.jw{font-size:.68rem;color:var(--muted);margin-top:2px}
+.jw{font-size:.75rem;color:var(--muted);margin-top:2px}
 .jbar{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 #jmonth{height:34px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-family:var(--font);font-size:.82rem;padding:0 8px}
-.jtip{font-size:.68rem;color:var(--muted)}
+.jtip{font-size:.75rem;color:var(--muted)}
 </style>
 
 <style>
@@ -302,7 +304,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .dot[data-o="Hans"]{background:var(--hans)} .dot[data-o="艾穎"]{background:var(--aiying)}
 .dot[data-o="rot"]{background:var(--rot)}
 .alldone{position:absolute;top:2px;right:3px;font-size:.6rem;color:var(--hans)}
-.calleg{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:.64rem;color:var(--muted)}
+.calleg{display:flex;gap:9px;flex-wrap:wrap;justify-content:center;margin-top:8px;font-size:.75rem;color:var(--muted)}
 .detail{margin-top:12px}
 </style>
 <div id="inbox"></div>
@@ -311,7 +313,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
     <div class="calrow" id="caldow"></div>
     <div class="calrow" id="calcells"></div>
   </div>
-  <div class="calleg"><span>灰點＝廁所輪值</span><span>淡點＝已完成</span><span>紅框＝逾期</span></div>
+  <div class="calleg"><span>灰點＝廁所輪值</span><span>淡點＝已完成</span><span>橘框＝寬限中</span></div>
   <div class="detail" id="detail"></div>
 </div>
 
@@ -322,13 +324,13 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .ptitle .pp{margin-left:auto;font-size:1.05rem;font-weight:900;font-variant-numeric:tabular-nums}
 .pbar{height:9px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}
 .pbar i{display:block;height:100%;border-radius:5px}
-.psub{font-size:.72rem;color:var(--muted);margin-top:6px}
-.psub b{color:var(--over)}
+.psub{font-size:.75rem;color:var(--muted);margin-top:6px}
+.psub b{color:var(--warn)}
 .lfilter{display:flex;gap:6px;margin-bottom:10px}
 .lfb{flex:1;font-size:.78rem;font-weight:700;padding:7px 2px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer}
 .lfb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lfb.ov{color:var(--over)}
-.lfb.ov.on{background:var(--over);color:#fff;border-color:var(--over)}
+.lfb.ov{color:var(--warn)}
+.lfb.ov.on{background:var(--warn);color:#fff;border-color:var(--warn)}
 </style>
 <div id="list" class="hide"></div>
 
@@ -336,7 +338,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 #stats{margin-top:13px}
 .statcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .statcard h3{font-size:.88rem;font-weight:800}
-.statcard .h3sub{font-size:.7rem;color:var(--muted);margin:2px 0 12px}
+.statcard .h3sub{font-size:.75rem;color:var(--muted);margin:2px 0 12px}
 .srow{display:flex;align-items:center;gap:10px;margin-bottom:11px}
 .sname{width:52px;font-size:.8rem;font-weight:800;flex:0 0 auto}
 .sname[data-o="Nobel"]{color:var(--nobel)} .sname[data-o="君君"]{color:var(--junjun)}
@@ -344,8 +346,8 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 .sname[data-o="all"]{color:var(--accent)}
 .sbar{flex:1;height:16px;border-radius:8px;background:var(--line);overflow:hidden}
 .sbar i{display:block;height:100%;border-radius:8px}
-.spct{width:84px;text-align:right;font-size:.74rem;font-weight:700;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
-.statnote{font-size:.72rem;color:var(--muted);line-height:1.6}
+.spct{width:84px;text-align:right;font-size:.75rem;font-weight:700;color:var(--muted);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.statnote{font-size:.75rem;color:var(--muted);line-height:1.6}
 </style>
 <div id="stats" class="hide"></div>
 <div id="jobs" class="hide"></div>
@@ -373,8 +375,10 @@ header{background:var(--bg)}
 .cb.lock.done{background:var(--muted);border-color:var(--muted)}
 .ptag{font-weight:700;color:var(--gold)}
 .leavetag{color:var(--accent);font-weight:800}
+.donetag{color:var(--accent);font-weight:700}
+.dealtag{color:var(--gold);font-weight:800}
 .delaytag{color:var(--gold);font-weight:800}
-.lvbar{font-size:.72rem;font-weight:800;color:var(--accent);background:var(--accent-bg);padding:2px 8px;border-radius:9px}
+.lvbar{font-size:.75rem;font-weight:800;color:var(--accent);background:var(--accent-bg);padding:2px 8px;border-radius:9px}
 .cell .lv{position:absolute;bottom:1px;left:2px;font-size:.55rem}
 .sopt.v{border-color:var(--gold);background:var(--gold-bg)}
 .sopt.v small b{color:var(--gold)}
@@ -403,11 +407,11 @@ header{background:var(--bg)}
 #stats{margin-top:13px}
 .rw{background:var(--card);padding:15px;margin-bottom:12px}
 .rw h3{font-size:1.02rem}
-.rw .h3sub{font-size:.72rem;color:var(--muted);margin:2px 0 12px}
+.rw .h3sub{font-size:.75rem;color:var(--muted);margin:2px 0 12px}
 .progline{display:flex;justify-content:space-between;font-size:.78rem;margin-top:12px;color:var(--ink)}
 .progline b{font-variant-numeric:tabular-nums}
 .big{font-size:2.1rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
-.prov{font-size:.68rem;font-weight:800;color:var(--gold);background:var(--gold-bg);border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:middle}
+.prov{font-size:.75rem;font-weight:800;color:var(--gold);background:var(--gold-bg);border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:middle}
 .track{position:relative;height:12px;border-radius:7px;background:var(--line);margin:22px 0 30px}
 .track>i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent),#9cc3ae)}
 .mark{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--gold)}
@@ -418,8 +422,8 @@ header{background:var(--bg)}
 .tier.on{opacity:1;background:var(--gold-bg);box-shadow:0 0 0 1.5px var(--gold) inset}
 .tier .ti{font-size:1.5rem}
 .tier .ta{font-weight:900;color:var(--gold);font-size:1rem}
-.tier .tm{font-size:.62rem;color:var(--muted);margin-top:3px;line-height:1.4}
-.ideas{font-size:.74rem;color:var(--ink);background:var(--bg);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.6}
+.tier .tm{font-size:.75rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.ideas{font-size:.75rem;color:var(--ink);background:var(--bg);border-radius:12px;padding:9px 11px;margin-top:10px;line-height:1.6}
 .fundrow{display:flex;gap:10px}
 .fundrow>div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}
 .fundrow b{font-size:1.25rem;font-variant-numeric:tabular-nums}
@@ -429,9 +433,9 @@ header{background:var(--bg)}
 .prow:first-of-type{border-top:none}
 .prow .pn{font-family:var(--hand);font-weight:700;width:52px;flex:0 0 auto}
 .prow .pmid{flex:1;min-width:0}
-.prow .pmeta{font-size:.72rem;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
+.prow .pmeta{font-size:.75rem;color:var(--muted);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap}
 .prow .pp{font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
-.prow .pp small{display:block;font-size:.62rem;color:var(--muted);font-weight:600}
+.prow .pp small{display:block;font-size:.75rem;color:var(--muted);font-weight:600}
 .badges{font-size:.8rem;letter-spacing:1px}
 .fame{font-size:.8rem;padding:6px 0;border-top:1px dashed var(--line)}
 .fame:first-of-type{border-top:none}
@@ -440,12 +444,72 @@ header{background:var(--bg)}
 .vcard.off{background:var(--bg);border-color:var(--line);opacity:.6}
 .vcard .vn{font-weight:800;font-size:.86rem}
 .vcard .vp{font-weight:900;color:var(--gold);font-size:.95rem;margin-top:2px}
-.vcard .vd{font-size:.66rem;color:var(--muted);margin-top:3px;line-height:1.4}
+.vcard .vd{font-size:.75rem;color:var(--muted);margin-top:3px;line-height:1.4}
 .mypts{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}
 .mypts b{font-size:1.8rem;color:var(--gold);font-variant-numeric:tabular-nums}
 .hist{font-size:.78rem;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px}
 .hist:first-of-type{border-top:none}
 .hist span:last-child{margin-left:auto;font-weight:800}
+</style>
+<style>
+/* ===== v3.1 今天首頁・精簡・正向 ===== */
+:root{--warn:#D98E2B;--warn-bg:#fdf4e4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--warn:#e7a54c;--warn-bg:#33291a}}
+body{font-size:16px}
+.tbtn{font-size:.86rem;padding:9px 4px}
+.task.over{background:var(--warn-bg)}
+.cell.over{box-shadow:0 0 0 1.5px var(--warn) inset}
+.gracetag,.warntag{color:var(--warn);font-weight:800}
+.overtag{color:var(--warn);font-weight:800}
+.tname{font-size:1rem}
+.tmeta{font-size:.8rem;gap:8px}
+.owner{font-size:.78rem}
+.more{min-width:0;width:40px;height:40px;padding:0;border-radius:50%;border:1.5px solid var(--line);color:var(--muted);font-size:1.2rem;line-height:1;letter-spacing:1px;background:var(--card)}
+.more:active{background:var(--accent-bg)}
+#mnav .seg{flex:0 0 auto;margin-left:4px}
+#mnav .seg button{padding:6px 11px}
+.seg{display:flex;background:var(--card);border-radius:11px;padding:3px;box-shadow:var(--shadow)}
+.seg button{border:none;background:none;font-family:var(--font);font-size:.85rem;font-weight:700;color:var(--muted);padding:6px 16px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.calmode .todaybtn{margin-left:auto;font-size:.8rem}
+.cb{transition:transform .12s}
+.cb.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+/* 今天首頁 */
+#home{margin-top:12px}
+.hello{background:var(--card);border-radius:18px;box-shadow:var(--shadow);padding:16px 16px 14px;margin-bottom:12px}
+.hello h2{font-family:var(--hand);font-size:1.35rem}
+.hello .hs{font-size:.92rem;color:var(--muted);margin-top:4px}
+.hello .hs b{color:var(--ink)}
+.hello .thin{height:8px;margin-top:12px}
+.hello .thin i{background:var(--accent)}
+.hcard{background:var(--card);border-radius:16px;box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden}
+.hcard h3{font-family:var(--hand);font-size:1.05rem;padding:13px 14px 4px}
+.hcard .hsub{font-size:.8rem;color:var(--muted);padding:0 14px 8px}
+.hcard .task:first-of-type{border-top:1px solid var(--line)}
+.hempty{padding:18px 14px 20px;text-align:center;font-size:.95rem;color:var(--muted)}
+.hempty b{display:block;font-size:2rem;margin-bottom:4px}
+.fam{display:flex;flex-direction:column}
+.famrow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:.9rem}
+.famrow .fn{font-family:var(--hand);font-weight:700;width:52px}
+.famrow .fs{color:var(--muted)}
+.famrow .fs b{color:var(--ink)}
+.hcard .rcard{margin:0 12px 12px}
+.ghostbtn{display:block;width:calc(100% - 28px);margin:0 14px 14px;padding:11px;border-radius:12px;border:1.5px dashed var(--line);background:none;font-family:var(--font);font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer}
+#leavestrip .lstrip{margin-top:10px;background:var(--accent-bg);color:var(--ink);border-radius:12px;padding:9px 13px;font-size:.86rem;line-height:1.5}
+#leavestrip .lstrip b{color:var(--accent)}
+.nbar{font-size:.88rem}
+/* 規則說明 */
+.rules{display:flex;flex-direction:column;gap:10px;margin:6px 0 4px}
+.rule{display:flex;gap:12px;background:var(--bg);border-radius:14px;padding:12px 13px}
+.rule .ri{font-size:1.6rem;line-height:1}
+.rule b{display:block;font-size:.98rem;margin-bottom:3px}
+.rule span{font-size:.86rem;color:var(--muted);line-height:1.55}
+.celebrate{position:fixed;inset:0;z-index:97;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.celebrate div{background:var(--card);border-radius:22px;box-shadow:0 12px 40px rgba(0,0,0,.18);padding:22px 30px;text-align:center;font-family:var(--hand);font-size:1.3rem;animation:cin .4s ease-out}
+.celebrate div span{display:block;font-size:2.6rem}
+@keyframes cin{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:scale(1)}}
+.hapt{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
 </style>
 <div id="sheetroot"></div>
 <div id="mewall" class="hide"></div>
@@ -502,7 +566,8 @@ const INJ=(window.__INJECT&&typeof window.__INJECT==="object")?window.__INJECT:{
 let TOKEN=lsGet("sg_tok")||"";
 let me=(MEMBERS.includes(lsGet("sg_me"))&&TOKEN)?lsGet("sg_me"):null;
 let filterWho=MEMBERS.includes(INJ.me)?INJ.me:((lsGet("sg_who")==="all"||MEMBERS.includes(lsGet("sg_who")))?lsGet("sg_who"):"all");
-let curView=["cal","list","jobs","stats","money"].includes(lsGet("sg_view"))?lsGet("sg_view"):"cal";
+let curView="home";   /* 每次打開都從「今天」開始 */
+let calMode=lsGet("sg_calmode")==="list"?"list":"cal";
 let curMonth=null, selDate=null, listFilter="all";
 let db=null, checks={}, moves={}, deals={}, settles={}, spends={}, journal={}, EFF={};
 let checkRec={}, leaves={}, redeems={}, rewards={}, SCORE=null, CFG=null, PINS={};
@@ -561,12 +626,47 @@ function toast(text,btn,onBtn,ms){
   if(btn){const b=document.createElement("button");b.textContent=btn;b.onclick=()=>{root.innerHTML="";onBtn();};t.appendChild(b);}
   root.appendChild(t); clearTimeout(toastTimer); toastTimer=setTimeout(()=>{root.innerHTML="";},ms||4500);
 }
-function tapTick(key){
+/* 觸覺回饋：Android 用震動；iPhone 用系統開關的「喀」一下（iOS 18 以上） */
+let haptEl=null;
+function haptic(strong){
+  try{ if(navigator.vibrate){navigator.vibrate(strong?[12,60,18]:12);return;} }catch(e){}
+  try{
+    if(!haptEl){haptEl=document.createElement("label");haptEl.className="hapt";haptEl.setAttribute("aria-hidden","true");
+      const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;haptEl.appendChild(i);document.body.appendChild(haptEl);}
+    haptEl.click(); if(strong) setTimeout(()=>haptEl.click(),90);
+  }catch(e){}
+}
+let POPKEY=null;
+function pop(el,key){POPKEY=key;setTimeout(()=>{if(POPKEY===key)POPKEY=null;},700);}
+/* 某人今天還要做的（今天的＋寬限中的） */
+function itemsFor(who){
+  const out={today:[],grace:[],done:[],next:[]};
+  for(let d=addDays(TODAY,-45);d<=addDays(TODAY,3);d=addDays(d,1)) (EFF[d]||[]).forEach(x=>{
+    if(x.ghost||x.skip||respOf(x.key)!==who) return;
+    const inf=infoOf(x.key);
+    if(isDone(x)){const c=checkRec[x.key]; if(d===TODAY||(c&&dayOfIso(c.at)===TODAY)) out.done.push([d,x]); return;}
+    if(inf&&inf.leave) return;
+    if(d===TODAY) out.today.push([d,x]);
+    else if(d<TODAY){ if(!started(d)) return; if(inf&&inf.st&&inf.st!=="pending") return; if(!inf&&!isOver(d,x)) return; out.grace.push([d,x]); }
+    else out.next.push([d,x]);
+  });
+  const dl=p=>{const i=infoOf(p[1].key);return i&&i.dl?i.dl:p[0];};
+  out.grace.sort((a,b)=>dl(a)<dl(b)?-1:dl(a)>dl(b)?1:0);
+  return out;
+}
+function myTodayLeft(){const it=itemsFor(me);return it.today.length+it.grace.length;}
+function celebrate(){
+  const c=document.createElement("div"); c.className="celebrate"; c.innerHTML='<div><span>🎉</span>今天收工！辛苦了</div>';
+  document.body.appendChild(c); haptic(true); setTimeout(()=>c.remove(),1800);
+}
+function tapTick(key,cbEl){
   if(!me){pickMe();return;}
   const r=respOf(key);
   if(r!==me){toast("這是 "+r+" 的項目，只有 "+r+" 本人能打勾 🙂");return;}
   if(!checks[key]){
-    const p=estPts(key); toggle(key,true);
+    const before=myTodayLeft();
+    const p=estPts(key); haptic(false); pop(cbEl,key); toggle(key,true);
+    if(before>0&&myTodayLeft()===0) setTimeout(celebrate,250);
     toast("✓ 已完成"+(p?"　+"+fmtPts(p)+" 點":""),"復原",()=>{if(canUndo(key)||checks[key]&&!checkRec[key]){toggle(key,false);toast("已取消完成");}});
     return;
   }
@@ -624,7 +724,7 @@ function dealLine(x){
   const d=dealOf(x.key); if(!d) return null;
   const el=document.createElement("span"); el.className="dealline";
   const owner=ownerName(x.e[2]);
-  if(d.status==="accepted"){el.classList.add("acc");el.textContent="💰 "+d.doer+" 代做 · "+owner+" 付 "+money(d.price);}
+  if(d.status==="accepted"){el.classList.add("acc");el.textContent="🤝 "+d.doer+" 代工中 · 做完 "+owner+" 付 "+money(d.price);}
   else if(d.status==="pending"){
     if(d.open){el.classList.add("open");el.textContent="📣 開放代工 "+money(d.price)+" · 誰都可以接";}
     else{el.classList.add("wait");el.textContent="⏳ "+(d.last===d.payer?d.payer+" 請 "+d.doer:d.doer+" 想幫做")+" "+money(d.price)+" · 等"+d.turn+"回覆";}
@@ -632,17 +732,37 @@ function dealLine(x){
   else return null;
   return el;
 }
-function taskRow(day,x){
-  const [emoji,task,owner,area]=x.e;
+/* 一行只講一件事：狀態優先順序 代工 → 請假 → 過年 → 寬限 → 改期 → 房間 */
+function statusOf(day,x){
+  const inf=infoOf(x.key), d=dealOf(x.key), owner=ownerName(x.e[2]);
+  if(isDone(x)){ const by=checkRec[x.key]&&checkRec[x.key].by; return {t:"✓ 完成"+(by&&by!==owner?" · "+by+" 代工":""),c:"donetag"}; }
+  if(d&&d.status==="accepted"){ const dl=inf&&inf.dl;
+    return {t:(me===d.doer?"🤝 幫 "+d.payer+" 代工 · +"+money(d.price):"🤝 "+d.doer+" 代工中")+(dl?" · "+fmt(dl)+" 前":""),c:"dealtag"}; }
+  if(d&&d.status==="pending") return {t:d.open?"📣 找人代工中 "+money(d.price):"⏳ 代工等 "+d.turn+" 回覆",c:"dealtag"};
+  if(d&&d.status==="declined") return {t:"✗ "+d.by+" 婉拒了代工",c:"warntag"};
+  if(inf&&inf.leave) return {t:"🏖️ 請假中，不用做",c:"leavetag"};
+  if(day<TODAY&&started(day)){
+    if(noFine(day)) return {t:"🧧 過年回家，免罰",c:"nofinetag"};
+    if(isHalf(x.e[1])) return {t:"有空再補做就好",c:"gracetag"};
+    const dl=inf&&inf.dl?inf.dl:addDays(day,graceOf(x.e[1])||0);
+    if(dl===TODAY) return {t:(inf&&inf.delay?"⏳ 延期券：":"⏰ ")+"今天是寬限最後一天",c:"warntag"};
+    if(dl>TODAY) return {t:(inf&&inf.delay?"⏳ 延期券：寬限到 ":"寬限到 ")+fmt(dl),c:"gracetag"};
+    return {t:"寬限已過，今晚會自動跳過",c:"warntag"};
+  }
+  if(x.moved) return {t:"從 "+fmt(x.d0)+" 改過來",c:"movedtag"};
+  return {t:x.e[3],c:""};
+}
+function taskRow(day,x,opt){
+  opt=opt||{};
+  const [emoji,task,owner]=x.e;
   const row=document.createElement("div");
   const mid=document.createElement("div"); mid.className="tmid";
-  const nm=document.createElement("div"); nm.className="tname"; nm.textContent=emoji+" "+task;
+  const nm=document.createElement("div"); nm.className="tname"; nm.textContent=emoji+" "+task+(opt.showDay?"（"+fmt(day).replace(/（.*/,"")+"）":"");
   const meta=document.createElement("div"); meta.className="tmeta";
-  const s1=document.createElement("span"); s1.textContent=area+(freqOf(task)?" · "+freqOf(task):""); meta.appendChild(s1);
   mid.appendChild(nm); mid.appendChild(meta);
   const doer=acceptedDoer(x.key);
   const ow=document.createElement("span"); ow.className="owner";
-  if(doer&&!x.ghost){ow.setAttribute("data-o",doer);ow.textContent=doer+"代";}
+  if(doer&&!x.ghost){ow.setAttribute("data-o",doer);ow.textContent=doer+" 代工";}
   else{ow.setAttribute("data-o",ownerKey(owner));ow.textContent=ownerLabel(owner);}
 
   if(x.ghost||x.skip){
@@ -650,44 +770,31 @@ function taskRow(day,x){
     const gi=document.createElement("span"); gi.className="gicon"; gi.textContent=x.ghost?"↪":"⤼";
     const m=moves[x.key]||{};
     const s2=document.createElement("span"); s2.className="movedtag";
-    const vn={skip70:"7 折跳過券",skip50:"半價跳過券",free:"免做券"}[m.voucher];
-    s2.textContent=x.ghost?"已改到 "+fmt(x.to):(m.auto?"逾期罰款 · "+(m.payer||"")+" 付 "+money(m.amount||0):vn?"用"+vn+"跳過 · "+(m.amount?(m.payer||"")+" 付 "+money(m.amount):"不用付錢"):"已跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0));
-    if(m.auto&&!x.ghost) s2.style.color="var(--over)";
+    s2.textContent=x.ghost?"改到 "+fmt(x.to):m.voucher?"🎟️ 用券免做":m.auto?"寬限過了，自動跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0):"跳過 · "+(m.payer||"")+" 付 "+money(m.amount||0);
+    if(!x.ghost&&m.auto&&regretUsed(x.key)) s2.textContent="💊 吃了後悔藥，撲滿退 "+money(m.amount||0);
     meta.appendChild(s2);
-    if(!x.ghost&&m.auto&&regretUsed(x.key)){const s4=document.createElement("span");s4.className="leavetag";s4.textContent="💊 已用後悔藥，撲滿退 "+money(m.amount||0);meta.appendChild(s4);}
-    row.appendChild(gi); row.appendChild(mid); row.appendChild(ow);
+    row.appendChild(gi); row.appendChild(mid); if(!opt.home) row.appendChild(ow);
     const own=me&&me===ownerName(owner);
     if(x.ghost&&own){const ub=document.createElement("button");ub.className="linkbtn";ub.textContent="取消改期";ub.onclick=()=>setMove(x.key,null);row.appendChild(ub);}
     else if(!x.ghost&&!m.auto&&!m.voucher&&own){const ub=document.createElement("button");ub.className="linkbtn";ub.textContent="復原";
-      ub.onclick=()=>confirmBox("復原跳過？","會退回 "+(m.payer||"")+" 的罰款 "+money(m.amount||0)+"，這一項要照常做。","確定復原",()=>setMove(x.key,null));row.appendChild(ub);}
+      ub.onclick=()=>confirmBox("復原跳過？","會退回 "+(m.payer||"")+" 付的 "+money(m.amount||0)+"，這一項要照常做。","確定復原",()=>setMove(x.key,null));row.appendChild(ub);}
     else if(!x.ghost&&m.auto&&me&&m.payer===me&&regretOk(x.key).ok){const ub=document.createElement("button");ub.className="linkbtn";ub.style.borderColor="var(--gold)";ub.style.color="var(--gold)";ub.innerHTML="💊<br>後悔藥";
       ub.onclick=()=>regretSheet(x.key);row.appendChild(ub);}
     return row;
   }
-  const done=isDone(x); const over=isOver(day,x); const inf=infoOf(x.key);
-  const leaveIt=inf&&inf.leave;
-  row.className="task"+(done?" done":"")+(over&&!noFine(day)&&!leaveIt?" over":"");
+  const done=isDone(x); const over=isOver(day,x);
+  row.className="task"+(done?" done":"")+(over&&!noFine(day)?" over":"");
   const canT=canTick(x.key);
   const cb=document.createElement("button"); cb.className="cb"+(done?" done":"")+(canT?"":" lock"); cb.textContent="✓";
   cb.setAttribute("aria-label",(done?"取消完成：":"完成：")+task);
-  cb.onclick=()=>tapTick(x.key);
-  if(x.moved){const s3=document.createElement("span");s3.className="movedtag";s3.textContent="從 "+fmt(x.d0)+" 改來";meta.appendChild(s3);}
-  if(!done&&leaveIt&&!over){const sl=document.createElement("span");sl.className="leavetag";sl.textContent="🏖️ 請假 · 不罰";meta.appendChild(sl);}
-  if(!done&&inf&&inf.delay&&!over){const sd=document.createElement("span");sd.className="delaytag";sd.textContent="⏳ 延期到 "+fmt(inf.dl);meta.appendChild(sd);}
-  if(!done&&canT&&!leaveIt){const sp=document.createElement("span");sp.className="ptag";sp.textContent="+"+fmtPts(estPts(x.key))+" 點";meta.appendChild(sp);}
-  if(done&&inf&&inf.pts){const sp=document.createElement("span");sp.className="ptag";sp.textContent="+"+fmtPts(inf.pts)+" 點";meta.appendChild(sp);}
-  if(over){const li=lateInfo(day,x);const s2=document.createElement("span");
-    if(li&&li.kind==="grace"){s2.className=li.delay?"delaytag":"gracetag";s2.textContent=(li.delay?"⏳ 延期中 · ":"寬限中 · ")+fmt(li.dl)+" 前做完免罰";}
-    else if(li&&li.kind==="leave"){s2.className="leavetag";s2.textContent="🏖️ 請假 · 不罰";}
-    else if(li&&li.kind==="late"){s2.className="overtag";s2.textContent="已過寬限 · 今晚自動罰 "+money(latePrice(task));}
-    else if(li&&li.kind==="nofine"){s2.className="nofinetag";s2.textContent="過年回家 · 免罰";}
-    else{s2.className="overtag";s2.textContent="逾期";}
-    meta.appendChild(s2);}
-  const dl=dealLine(x); if(dl) mid.appendChild(dl);
-  row.appendChild(cb); row.appendChild(mid); row.appendChild(ow);
-  if(!done){const mb=document.createElement("button");mb.className="more";mb.innerHTML="改期<br>代工";mb.setAttribute("aria-label","改期或代工："+task);
+  if(POPKEY===x.key) cb.classList.add("pop");
+  cb.onclick=()=>{tapTick(x.key,cb);};
+  const st=statusOf(day,x); const sp=document.createElement("span"); if(st.c) sp.className=st.c; sp.textContent=st.t; meta.appendChild(sp);
+  row.appendChild(cb); row.appendChild(mid);
+  if(!opt.home||(doer&&doer!==me)) row.appendChild(ow);
+  if(!done){const mb=document.createElement("button");mb.className="more";mb.textContent="⋯";mb.setAttribute("aria-label","更多（改期、代工、用券）："+task);
     mb.onclick=()=>openSheet(day,x); row.appendChild(mb);}
-  addSwipe(row,()=>tapTick(x.key));
+  addSwipe(row,()=>tapTick(x.key,cb));
   return row;
 }
 function dayCard(d,shown,all,markToday){
@@ -794,9 +901,10 @@ function pinStep(m){
     msg.style.color="var(--muted)"; msg.textContent="確認中…";
     gcall({op:"pin",who:m,pin:val}).then(st=>{
       TOKEN=st.auth.token; me=m; lsSet("sg_tok",TOKEN); lsSet("sg_me",m);
-      hideMeWall(); applyState(st); setWho(m); updateMeBtn(); renderAll(true);
+      hideMeWall(); applyState(st); updateMeBtn(); setView("home"); renderAll(true);
       if(typeof pushLogin==="function") pushLogin(); if(typeof pushRepair==="function") pushRepair();
       toast(st.auth.created?"🎉 密碼設定好了，歡迎 "+m+"！":"👋 嗨 "+m+"！");
+      if(!lsGet("sg_rules")) setTimeout(rulesSheet,600);
       const t=wallThen; wallThen=null; if(t) t();
     }).catch(e=>{const em=String(e&&e.message||e); val="";draw(); msg.style.color="var(--over)";
       msg.textContent=/PINLOCK/.test(em)?"錯太多次了，10 分鐘後再試":/PINBAD/.test(em)?"密碼不對，再試一次（忘記了找 Nobel 重設）":"連不上，稍後再試";});
@@ -809,6 +917,7 @@ function meMenu(){
   const opt=(t,sub,fn)=>{const b=document.createElement("button");b.className="sopt";b.innerHTML='<span>'+t+'</span><small>'+sub+'</small>';b.onclick=()=>{closeSheet();fn();};sh.appendChild(b);};
   opt("🏖️ 請假","每月最多 "+((CFG&&CFG.leaveMax)||7)+" 天",leaveSheet);
   opt("🎁 我的點數與兌換","",()=>{setView("stats");window.scrollTo(0,0);renderAll(true);});
+  opt("📖 規則說明","忘記怎麼玩的時候看這裡",rulesSheet);
   opt("🔄 換人","要輸入那個人的密碼",()=>pickMe());
   addCancel(sh);
 }
@@ -825,7 +934,7 @@ function openSheet(day,x){
   section(sh,"💰 代工");
   if(d&&d.status!=="declined"){
     const box=document.createElement("div"); box.className="dealbox";
-    if(d.status==="accepted") box.innerHTML="<b>"+esc(d.doer)+"</b> 代做，完成後 "+esc(d.payer)+" 付 <b>"+money(d.price)+"</b>";
+    if(d.status==="accepted") box.innerHTML="<b>"+esc(d.doer)+"</b> 代工中，做完 "+esc(d.payer)+" 付 <b>"+money(d.price)+"</b>";
     else if(d.open) box.innerHTML=esc(d.payer)+" 開放代工 <b>"+money(d.price)+"</b>，誰都可以接";
     else box.innerHTML=esc(d.last)+" 出價 <b>"+money(d.price)+"</b>，等 "+esc(d.turn)+" 回覆";
     if(d.status==="pending") box.innerHTML+='<div class="srange" style="margin:6px 0 0">⏰ '+esc(dueText(x.key))+'</div>';
@@ -839,7 +948,7 @@ function openSheet(day,x){
     if(canWithdraw(d)){const b=document.createElement("button");b.className="sopt undo";b.innerHTML="<span>收回出價</span><small></small>";b.onclick=()=>{removeDeal(d);closeSheet();};sh.appendChild(b);}
     if(d.status==="accepted"&&me&&(me===d.doer||me===d.payer)){
       const b=document.createElement("button");b.className="sopt undo";
-      b.innerHTML=me===d.doer?"<span>還給 "+esc(d.payer)+"</span><small>不代做了</small>":"<span>收回代工</span><small>改回自己做</small>";
+      b.innerHTML=me===d.doer?"<span>還給 "+esc(d.payer)+"</span><small>不代工了</small>":"<span>收回代工</span><small>改回自己做</small>";
       b.onclick=()=>{closeSheet();confirmBox("取消代工？","這一項會回到 "+d.payer+" 身上，不會記帳。","確定取消",()=>removeDeal(d));};
       sh.appendChild(b);
     }
@@ -878,11 +987,11 @@ function openSheet(day,x){
   const half=isHalf(x.e[1]); const price=skipPrice(x.e[1]); const busy=activeDeal(x.key);
   const li=lateInfo(day,x);
   if(li&&li.kind==="grace"){const nt=document.createElement("div");nt.className="snote";nt.style.color="var(--todayline)";nt.style.background="var(--today)";
-    nt.textContent="已逾期，寬限到 "+fmt(li.dl)+"。之前做完不罰；主動跳過付 "+money(price)+"；放著不管會被自動罰 "+money(latePrice(x.e[1]))+"。";sh.appendChild(nt);}
+    nt.textContent="寬限到 "+fmt(li.dl)+"，之前做完都不罰。真的沒空可以先跳過（付 "+money(price)+"），放到寬限結束會自動跳過（付 "+money(latePrice(x.e[1]))+"）。";sh.appendChild(nt);}
   const canSkip=!half&&!busy;
-  function doSkip(){closeSheet();confirmBox("跳過這次要付 "+money(price),ownerName(x.e[2])+" 會欠"+FUND+" "+money(price)+"。找人代做可能比較划算。","確定跳過，付 "+money(price),()=>setMove(x.key,{skip:true}));}
+  function doSkip(){closeSheet();confirmBox("跳過這次要付 "+money(price),ownerName(x.e[2])+" 會欠撲滿 "+money(price)+"。找人代工可能比較划算。","確定跳過，付 "+money(price),()=>setMove(x.key,{skip:true}));}
   if(addDays(base,1)>maxD){const nt=document.createElement("div");nt.className="snote";
-    nt.textContent="下一次（"+fmt(limit)+"）已經到了，往後改會撞在一起，只能跳過（付 "+money(price)+"）或找人代做。";sh.appendChild(nt);}
+    nt.textContent="下一次（"+fmt(limit)+"）已經到了，往後改會撞在一起，只能跳過（付 "+money(price)+"）或找人代工。";sh.appendChild(nt);}
   const atToday=base===TODAY;
   [[atToday?"明天":"隔天",1],[atToday?"後天":"隔兩天",2],["延一週",7]].forEach(([name,n])=>{
     const to=addDays(base,n); const ok=to<=maxD; const asSkip=!ok&&n===7&&limit&&canSkip;
@@ -907,11 +1016,11 @@ function openSheet(day,x){
   rg.textContent=minD>maxD?"沒有可以改的日期":"可選 "+fmt(minD)+" ～ "+fmt(maxD)+"（可提前）"; sh.appendChild(rg);
   if(canSkip){
     const sk=document.createElement("button"); sk.className="sopt skip";
-    sk.innerHTML='<span>跳過這次</span><small>付 '+money(price)+' 給'+FUND+'</small>';
+    sk.innerHTML='<span>跳過這次</span><small>付 '+money(price)+' 進撲滿</small>';
     sk.onclick=doSkip; sh.appendChild(sk);
   }else{
     const nt=document.createElement("div"); nt.className="srange";
-    nt.textContent=half?"半年一次的項目不能跳過，可以改期或找人代做。":"有代工進行中，要先取消代工才能跳過。";
+    nt.textContent=half?"半年一次的項目不能跳過，可以改期或找人代工。":"有代工進行中，要先取消代工才能跳過。";
     sh.appendChild(nt);
   }
   if(x.moved){const ud=document.createElement("button");ud.className="sopt undo";
@@ -938,7 +1047,7 @@ function dueText(key){
 }
 
 /* ---------- 兌換券 ---------- */
-const VDEF=[["delay","⏳ 延期券","多 3 天不罰，做完點數只拿一半"],["skip70","✂️ 7 折跳過券","跳過只付 7 成"],["skip50","✂️ 半價跳過券","跳過只付一半"],["free","🎟️ 免做券","跳過不用付錢"]];
+const VDEF=[["delay","⏳ 延期券","多 3 天寬限，做完點數只拿一半"],["free","🎟️ 免做券","這次不用做，也不用付錢"]];
 function vcost(k){return (CFG&&CFG.cost&&CFG.cost[k]!=null)?CFG.cost[k]:{delay:3,skip70:4,skip50:6,free:8,regret:12}[k];}
 function myTickets(){return SCORE&&me&&SCORE.people[me]?SCORE.people[me].tickets||0:0;}
 function voucherBlock(x,k){
@@ -967,11 +1076,10 @@ function voucherSection(sh,x){
 }
 function useVoucher(x,k,ticket){
   const it=x.e; const price=skipPrice(it[1]); const cost=vcost(k);
-  const what={delay:"延後 3 天不罰。注意：用了延期券，做完點數只拿一半。",skip70:"跳過這次，只付 "+money(Math.round(price*0.7))+"（原本 "+money(price)+"）。",
-    skip50:"跳過這次，只付 "+money(Math.round(price*0.5))+"（原本 "+money(price)+"）。",free:"跳過這次，不用付錢。"}[k];
+  const what={delay:"寬限多 3 天。注意：用了延期券，做完點數只拿一半。",free:"這次不用做，也不用付錢。"}[k];
   confirmBox(VDEF.find(v=>v[0]===k)[1]+"："+it[1],what+(ticket?"（用徽章送的免做券）":"會扣 "+cost+" 點。")+" 用了就不能退喔。","確定使用",()=>{
     push({op:"redeem",kind:k,key:x.key,ticket:!!ticket}).then(()=>{});
-    toast(k==="delay"?"⏳ 已延期 3 天":"✂️ 已跳過");
+    toast(k==="delay"?"⏳ 寬限多 3 天":"🎟️ 這次免做，好好休息");
   });
 }
 function regretUsed(key){return Object.values(redeems).some(r=>r.kind==="regret"&&r.key===key);}
@@ -1005,7 +1113,7 @@ function itemLabel(key){const it=ITEM[key];if(!it)return key;const day=moves[key
 function writeDeal(d){deals[d.id]=d;buildEff();renderAll(false);
   if(db) db.doc("deals/"+d.id).set(d).catch(()=>{});}
 function removeDeal(d){
-  if(d.status==="accepted") logJ("取消代工",d.doer+" 不代做 "+itemLabel(d.key)+"（原本 "+d.payer+" 付 "+money(d.price)+"）",0);
+  if(d.status==="accepted") logJ("取消代工",d.doer+" 不代工 "+itemLabel(d.key)+"（原本 "+d.payer+" 付 "+money(d.price)+"）",0);
   delete deals[d.id];buildEff();renderAll(false);
   if(db) db.doc("deals/"+d.id).delete().catch(()=>{});}
 function createDeal(key,o){
@@ -1040,7 +1148,7 @@ function reqCard(d,kind){
   const s2=document.createElement("div"); s2.className="rs";
   if(kind==="declined") s2.textContent=d.by+" 婉拒了你 "+money(d.price)+" 的代工";
   else if(d.open) s2.textContent=d.payer+" 開放代工，誰接都可以";
-  else if(d.last===d.payer) s2.textContent=d.payer+" 想請你代做";
+  else if(d.last===d.payer) s2.textContent=d.payer+" 想請你代工";
   else s2.textContent=d.doer+" 想幫你做";
   const p=document.createElement("div"); p.className="rp";
   p.textContent=money(d.price)+(kind==="respond"?(me===d.payer?" · 你付":" · 你收"):"");
@@ -1060,12 +1168,12 @@ function reqCard(d,kind){
 function renderInbox(){
   const box=document.getElementById("inbox"); box.innerHTML="";
   const items=inboxItems();
-  const tb=document.querySelector('#tabs .tbtn[data-v="jobs"]');
-  tb.innerHTML="🤝 接單"+(items.length?'<span class="badge">'+items.length+'</span>':'');
-  if(!items.length||(curView!=="cal"&&curView!=="list")) return;
+  const tb=document.querySelector('#tabs .tbtn[data-v="home"]');
+  tb.innerHTML="🏠 今天"+(items.length?'<span class="badge">'+items.length+'</span>':'');
+  if(!items.length||curView==="home") return;
   const b=document.createElement("button"); b.className="nbar";
-  b.textContent="🔔 有 "+items.length+" 件等你回覆，去接單 →";
-  b.onclick=()=>{setView("jobs");window.scrollTo(0,0);renderAll(true);};
+  b.textContent="🔔 有 "+items.length+" 件代工等你回覆 →";
+  b.onclick=()=>{setView("home");window.scrollTo(0,0);renderAll(true);};
   box.appendChild(b);
 }
 function dayOfKey(key){const it=ITEM[key];return moves[key]&&moves[key].to?moves[key].to:it.d0;}
@@ -1121,7 +1229,7 @@ function renderJobs(){
     const m=document.createElement("div"); m.className="tmid";
     const n=document.createElement("div"); n.className="tname"; n.textContent=it.e[0]+" "+itemLabel(d.key);
     const t=document.createElement("div"); t.className="tmeta";
-    if(d.status==="accepted") t.textContent=d.doer+" 代做中"+(checks[d.key]?" · 已完成":"")+" · 你付 "+money(d.price);
+    if(d.status==="accepted") t.textContent=d.doer+" 代工中"+(checks[d.key]?" · 已完成":"")+" · 你付 "+money(d.price);
     else if(d.open) t.textContent="開放代工 "+money(d.price)+" · 等人接";
     else t.textContent="出價 "+money(d.price)+" · 等 "+d.turn+" 回覆";
     m.appendChild(n); m.appendChild(t); r.appendChild(m);
@@ -1131,6 +1239,85 @@ function renderJobs(){
   const fin=out.map(d=>d.status==="accepted"&&!!checks[d.key]);
   const act3=els3.filter((e,i)=>!fin[i]), done3=els3.filter((e,i)=>fin[i]);
   jobsSection(box,"📤 我發出的","你請別人做、或你想幫別人做的",act3.concat(doneFold(done3,"out","已完成")),"目前沒有進行中的代工");
+}
+
+/* ---------- 今天首頁 ---------- */
+function hello(){const h=new Date().getHours();return h<11?"早安 ☀️":h<17?"午安 🌤️":"晚安 🌙";}
+function hcard(box,title,sub){const c=document.createElement("div");c.className="hcard";
+  c.innerHTML='<h3>'+title+'</h3>'+(sub?'<div class="hsub">'+sub+'</div>':'');box.appendChild(c);return c;}
+function renderHome(){
+  const box=document.getElementById("home"); box.innerHTML="";
+  const h=document.createElement("div"); h.className="hello"; box.appendChild(h);
+  if(!me){
+    h.innerHTML='<h2>嗨！你是誰呢？</h2><div class="hs">選好之後，這裡會列出你今天要做的事。</div>';
+    const b=document.createElement("button"); b.className="sgo"; b.style.marginTop="12px"; b.textContent="選我是誰"; b.onclick=()=>pickMe(); h.appendChild(b);
+    famCard(box,null); return;
+  }
+  const it=itemsFor(me), left=it.today.length+it.grace.length, done=it.done.length;
+  const onLeave=onLeaveDay(me,TODAY);
+  h.innerHTML='<h2>'+hello().replace(" ","，"+esc(me)+" ")+'</h2><div class="hs">'+
+    (onLeave?"🏖️ 你今天請假，好好休息！":left?"今天還有 <b>"+left+"</b> 件"+(it.grace.length?"（"+it.grace.length+" 件在寬限中）":"")+(done?"，已完成 "+done+" 件":""):done?"今天的事都做完了 🎉":"今天沒有你的事，放鬆一下吧 ☕")+'</div>'+
+    ((left+done)?'<div class="thin"><i style="width:'+Math.round(done/(left+done)*100)+'%"></i></div>':'');
+  // 等你回覆
+  const inbox=inboxItems();
+  if(inbox.length){const c=hcard(box,"🔔 等你回覆","家人找你代工，看一下要不要接");inbox.forEach(({d,kind})=>{const r=reqCard(d,kind);r.classList.add("rcard");c.appendChild(r);});}
+  // 我的今天
+  const c1=hcard(box,"✅ 我的今天","");
+  if(!it.grace.length&&!it.today.length&&!it.done.length){const e=document.createElement("div");e.className="hempty";e.innerHTML="<b>🎉</b>"+(onLeave?"請假中，沒有要做的事":"今天沒有你的事");c1.appendChild(e);}
+  it.grace.forEach(([d,x])=>c1.appendChild(taskRow(d,x,{home:true,showDay:true})));
+  it.today.forEach(([d,x])=>c1.appendChild(taskRow(d,x,{home:true})));
+  it.done.forEach(([d,x])=>c1.appendChild(taskRow(d,x,{home:true,showDay:d!==TODAY})));
+  // 接下來 3 天
+  if(it.next.length){const c2=hcard(box,"📅 接下來 3 天","想先做也可以，提早做完一樣拿全部點數");it.next.forEach(([d,x])=>c2.appendChild(taskRow(d,x,{home:true,showDay:true})));}
+  // 我發出的代工
+  const out=Object.values(deals).filter(d=>ITEM[d.key]&&!checks[d.key]&&((d.status==="pending"&&d.last===me)||(d.status==="accepted"&&d.payer===me)||(d.status==="declined"&&d.payer===me)));
+  if(out.length){const c3=hcard(box,"🤝 我請別人代工的","");
+    out.sort((a,b)=>dayOfKey(a.key)<dayOfKey(b.key)?-1:1).forEach(d=>{
+      const r=document.createElement("div"); r.className="task";
+      const m=document.createElement("div"); m.className="tmid";
+      m.innerHTML='<div class="tname">'+ITEM[d.key].e[0]+' '+esc(itemLabel(d.key))+'</div><div class="tmeta"><span class="dealtag">'+
+        (d.status==="accepted"?esc(d.doer)+" 代工中 · 做完你付 "+money(d.price):d.status==="declined"?"✗ "+esc(d.by)+" 婉拒了":d.open?"📣 找人代工中 "+money(d.price):"⏳ 等 "+esc(d.turn)+" 回覆 · "+money(d.price))+'</span></div>';
+      r.appendChild(m);
+      if(d.status!=="accepted"){const b=document.createElement("button");b.className="linkbtn";b.textContent=d.status==="declined"?"知道了":"收回";b.onclick=()=>removeDeal(d);r.appendChild(b);}
+      c3.appendChild(r);});}
+  famCard(box,me);
+  const rb=document.createElement("button"); rb.className="ghostbtn"; rb.textContent="📖 規則說明（怎麼玩）"; rb.onclick=rulesSheet; box.appendChild(rb);
+}
+function famCard(box,skip){
+  const c=hcard(box,"👨‍👩‍👧‍👦 全家今天","");
+  MEMBERS.filter(m=>m!==skip).forEach(m=>{
+    const it=itemsFor(m), left=it.today.length+it.grace.length;
+    const r=document.createElement("div"); r.className="famrow";
+    r.innerHTML='<span class="fn" style="color:'+COLOR[m]+'">'+m+'</span><span class="fs">'+
+      (onLeaveDay(m,TODAY)?"🏖️ 請假中":left?"還有 <b>"+left+"</b> 件":it.done.length?"都做完了 ✓":"今天沒事")+'</span>';
+    c.appendChild(r);});
+}
+
+/* ---------- 規則說明 ---------- */
+function rulesSheet(){
+  const sh=newSheet("📖 時光屋怎麼玩","花 1 分鐘看完就懂了");
+  const L=[["✅","做完就打勾","只有負責的人能打勾。勾錯了，當天可以按「復原」。"],
+    ["⏰","每一項都有寬限期","到了日期還沒做也別緊張，寬限期內做完都算準時。每一項都會寫「寬限到幾號」。"],
+    ["🐷","寬限過了會自動跳過","過了寬限期，系統會自動跳過，付 1.5 倍到撲滿。不想做也可以自己先「跳過」，只付 1 倍。"],
+    ["🤝","沒空就找人代工","按項目右邊的「⋯」，出個價請家人幫忙。成交後 3 天內做完就好。"],
+    ["⭐","做完賺點數","準時做完拿全部點數，寬限期內做完拿一半。點數可以換延期券、免做券、後悔藥。"],
+    ["🎁","全家一起拿獎金","全家準時率達到 75%、85%、97%，就有 $500、$3,000、$5,000 的聚餐基金，每月 15 號結算。"],
+    ["🏖️","有事可以請假","每人每月最多 7 天，從右上角「我」請。請假期間不罰。"]];
+  const box=document.createElement("div"); box.className="rules";
+  L.forEach(([i,t,d])=>{const r=document.createElement("div");r.className="rule";r.innerHTML='<span class="ri">'+i+'</span><div><b>'+t+'</b><span>'+d+'</span></div>';box.appendChild(r);});
+  sh.appendChild(box); lsSet("sg_rules","1"); addCancel(sh,"我懂了 👍");
+}
+
+/* ---------- 近期請假 ---------- */
+function renderLeaveStrip(){
+  const box=document.getElementById("leavestrip"); box.innerHTML="";
+  if(curView!=="home"&&curView!=="cal"&&curView!=="list") return;
+  const end=addDays(TODAY,14);
+  const L=Object.values(leaves).filter(l=>l.to>=TODAY&&l.from<=end).sort((a,b)=>a.from<b.from?-1:1);
+  if(!L.length) return;
+  const d=document.createElement("div"); d.className="lstrip";
+  d.innerHTML="🏖️ 近期請假："+L.map(l=>'<b>'+esc(l.who)+'</b> '+(l.from<=TODAY?"請假中（到 "+fmt(l.to).replace(/（.*/,"")+"）":fmt(l.from).replace(/（.*/,"")+(l.to!==l.from?"～"+fmt(l.to).replace(/（.*/,""):""))).join("　·　");
+  box.appendChild(d);
 }
 
 /* ---------- 月曆 ---------- */
@@ -1166,7 +1353,7 @@ function renderList(scrollToday){
   const p=progress(who,days);
   const label=who==="all"?"全家":who; const mlabel=Number(curMonth.slice(5))+"月";
   const card=document.createElement("div"); card.className="pcard";
-  const sub=p.t===0?"到今天為止還沒有到期的項目":"截至今天該做 "+p.t+" 項，已完成 "+p.d+" 項"+(p.ov?"，<b>逾期 "+p.ov+" 項</b>":"");
+  const sub=p.t===0?"到今天為止還沒有到期的項目":"截至今天該做 "+p.t+" 項，已完成 "+p.d+" 項"+(p.ov?"，<b>"+p.ov+" 項在寬限中</b>":"");
   card.innerHTML='<div class="ptitle"><span style="color:'+COLOR[who]+'">'+label+'</span><span>· '+mlabel+'進度</span>'+
     (p.bonus?'<span class="bonus">代做 +'+p.bonus+'</span>':'')+
     '<span class="pp" style="color:'+COLOR[who]+'">'+(p.t?p.pct+'%':'—')+'</span></div>'+
@@ -1178,7 +1365,7 @@ function renderList(scrollToday){
   const fb=document.createElement("div"); fb.className="lfilter";
   fb.innerHTML='<button class="lfb'+(listFilter==="all"?" on":"")+'" data-f="all">全部 '+nAll+'</button>'+
     '<button class="lfb'+(listFilter==="todo"?" on":"")+'" data-f="todo">待辦 '+nTodo+'</button>'+
-    '<button class="lfb ov'+(listFilter==="over"?" on":"")+'" data-f="over">逾期 '+nOver+'</button>';
+    '<button class="lfb ov'+(listFilter==="over"?" on":"")+'" data-f="over">寬限中 '+nOver+'</button>';
   fb.addEventListener("click",ev=>{const b=ev.target.closest(".lfb");if(!b)return;listFilter=b.getAttribute("data-f");renderList(listFilter==="all");});
   box.appendChild(fb);
   let shown=0;
@@ -1191,7 +1378,7 @@ function renderList(scrollToday){
     shown++; box.appendChild(dayCard(d,items,all,true));
   });
   if(!shown){const em=document.createElement("div");em.className="empty";
-    em.textContent=listFilter==="over"?"沒有逾期 👍":listFilter==="todo"?"這個月都做完了 🎉":"這個月沒有項目";box.appendChild(em);}
+    em.textContent=listFilter==="over"?"沒有在寬限中的 👍":listFilter==="todo"?"這個月都做完了 🎉":"這個月沒有項目";box.appendChild(em);}
   if(scrollToday){window.scrollTo(0,0);const t=box.querySelector(".day.today");
     if(t&&t.getBoundingClientRect().top>window.innerHeight*0.7)t.scrollIntoView({block:"center"});}
 }
@@ -1369,7 +1556,7 @@ function renderMoney(){
   const box=document.getElementById("money"); box.innerHTML="";
   const L=ledger();
   // 撲滿
-  const c0=mcard(box,"🐷 "+FUND,"跳過要付的罰款放這裡，大家一起用");
+  const c0=mcard(box,"🐷 撲滿","跳過、罰款的錢放這裡，月底當全家的獎金");
   const fb=document.createElement("div"); fb.className="fund";
   fb.innerHTML='<div><div class="flab">撲滿裡現在有</div><div class="fcash">'+money(L.cash)+'</div></div>'+
     '<div><div class="flab">還沒投入的罰款</div><div class="fdue">'+money(L.unpaid)+'</div></div>';
@@ -1390,14 +1577,14 @@ function renderMoney(){
     const t=document.createElement("span");t.className="owe";
     t.innerHTML='🐷 撲滿要退 <b style="color:'+COLOR[m]+'">'+m+'</b> <b>'+money(-v)+'</b>（後悔藥）';
     const b=document.createElement("button");b.className="setbtn";b.textContent="已退錢";
-    b.onclick=()=>confirmBox("撲滿退錢？","已經從"+FUND+"拿 "+money(-v)+" 還給 "+m+" 了嗎？","已退",()=>addSettle({from:m,to:"refund",amount:-v}));
+    b.onclick=()=>confirmBox("撲滿退錢？","已經從撲滿拿 "+money(-v)+" 還給 "+m+" 了嗎？","已退",()=>addSettle({from:m,to:"refund",amount:-v}));
     r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
   MEMBERS.forEach(m=>{const v=L.fundOwe[m]; if(v<=0) return; any=true;
     const r=document.createElement("div");r.className="mrow";
     const t=document.createElement("span");t.className="owe";
     t.innerHTML='<b style="color:'+COLOR[m]+'">'+m+'</b> 欠🐷撲滿 <b>'+money(v)+'</b>';
     const b=document.createElement("button");b.className="setbtn";b.textContent="已投入";
-    b.onclick=()=>confirmBox("投入撲滿？",m+" 已經把 "+money(v)+" 放進"+FUND+"了嗎？","已投入",()=>addSettle({from:m,to:FUND,amount:v}));
+    b.onclick=()=>confirmBox("投入撲滿？",m+" 已經把 "+money(v)+" 放進撲滿了嗎？","已投入",()=>addSettle({from:m,to:FUND,amount:v}));
     r.appendChild(t);r.appendChild(b);c2.appendChild(r);});
   if(!any){const e=document.createElement("div");e.className="jempty";e.textContent="目前沒有欠款";c2.appendChild(e);}
   // 每個人
@@ -1440,13 +1627,13 @@ function renderMoney(){
   Object.keys(groups).map(Number).sort((a,b)=>a-b).forEach(p=>{
     const r=document.createElement("div"); r.className="mrow";
     const t=document.createElement("span"); t.className="ptxt"; t.textContent=groups[p].join("、");
-    const a=document.createElement("span"); a.className="mamt"; a.innerHTML=money(p)+'<span class="latep">逾期 '+money(Math.round(p*MULT))+'</span>';
+    const a=document.createElement("span"); a.className="mamt"; a.innerHTML=money(p)+'<span class="latep">寬限過了 '+money(Math.round(p*MULT))+'</span>';
     r.appendChild(t); r.appendChild(a); c4.appendChild(r);
   });
 }
 function spendSheet(){
   const L=ledger();
-  const sh=newSheet("從"+FUND+"支出","撲滿裡有 "+money(L.cash));
+  const sh=newSheet("從撲滿支出","撲滿裡有 "+money(L.cash));
   const a=document.createElement("input"); a.className="pin"; a.style.width="100%"; a.type="number"; a.inputMode="numeric"; a.placeholder="金額"; a.id="spendamt";
   const n=document.createElement("input"); n.className="pin"; n.style.width="100%"; n.style.marginTop="8px"; n.type="text"; n.maxLength=30; n.placeholder="用途（例：買清潔劑、聚餐）"; n.id="spendnote";
   const go=document.createElement("button"); go.className="sgo"; go.style.marginTop="10px"; go.textContent="記一筆支出"; go.disabled=true;
@@ -1465,8 +1652,8 @@ function addSettle(p){
   const id="s"+Date.now()+"_"+Math.floor(Math.random()*1e6);
   const st={from:p.from,to:p.to,amount:p.amount,at:new Date().toISOString(),by:me||"未設定"};
   settles[id]=st;
-  if(p.to===FUND) logJ("投入撲滿",p.from+" 把罰款放進"+FUND,p.amount,{from:p.from,to:FUND});
-  else if(p.to==="refund") logJ("撲滿退款",FUND+" 退給 "+p.from+"（後悔藥）",-p.amount,{from:FUND,to:p.from});
+  if(p.to===FUND) logJ("投入撲滿",p.from+" 把罰款放進撲滿",p.amount,{from:p.from,to:FUND});
+  else if(p.to==="refund") logJ("撲滿退款","撲滿退給 "+p.from+"（後悔藥）",-p.amount,{from:FUND,to:p.from});
   else logJ("結清",p.from+" 付給 "+p.to+" 現金",p.amount,{from:p.from,to:p.to});
   renderAll(false);
   if(db) db.doc("settles/"+id).set(st).catch(()=>{});
@@ -1474,10 +1661,10 @@ function addSettle(p){
 
 /* ---------- 寫入 ---------- */
 function renderAll(scroll){
-  renderInbox();
-  if(curView==="cal")renderCal();
+  renderInbox(); renderLeaveStrip();
+  if(curView==="home")renderHome();
+  else if(curView==="cal")renderCal();
   else if(curView==="list")renderList(!!scroll);
-  else if(curView==="jobs")renderJobs();
   else if(curView==="stats")renderStats();
   else renderMoney();
 }
@@ -1496,7 +1683,7 @@ function setMove(key,val){
   if(old&&old.skip&&!(val&&val.skip)) logJ("撤銷跳過",old.payer+" 復原 "+itemLabel(key)+"，退回罰款",-(old.amount||0),{from:old.payer,to:FUND});
   if(val&&val.skip&&!(old&&old.skip)){
     const it=ITEM[key]; val=Object.assign({},val,{payer:ownerName(it.e[2]),amount:skipPrice(it.e[1])});
-    logJ("跳過罰款",val.payer+" 跳過 "+itemLabel(key)+"，付給"+FUND,val.amount,{from:val.payer,to:FUND});
+    logJ("跳過罰款",val.payer+" 跳過 "+itemLabel(key)+"，付進撲滿",val.amount,{from:val.payer,to:FUND});
   }
   if(val) moves[key]=val; else delete moves[key];
   buildEff(); renderAll(false);
@@ -1505,14 +1692,21 @@ function setMove(key,val){
 }
 
 /* ---------- 切換＋記住 ---------- */
-const views=["cal","list","jobs","stats","money"];
+const views=["home","cal","list","stats","money","jobs"];
 function setView(v){
-  curView=v; lsSet("sg_view",v);
-  document.querySelectorAll("#tabs .tbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-v")===v));
+  if(v==="cal"||v==="list"){ v=v==="cal"&&curView!=="cal"&&curView!=="list"?calMode:v; calMode=v; lsSet("sg_calmode",v); }
+  curView=v;
+  const tabV=(v==="list")?"cal":v;
+  document.querySelectorAll("#tabs .tbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-v")===tabV));
   views.forEach(x=>document.getElementById(x).classList.toggle("hide",x!==v));
-  document.getElementById("who").classList.toggle("hide",v==="money"||v==="jobs"||v==="stats");
-  document.getElementById("mnav").classList.toggle("hide",v==="money"||v==="jobs"||v==="stats");
+  const calish=v==="cal"||v==="list";
+  document.getElementById("who").classList.toggle("hide",!calish);
+  document.getElementById("mnav").classList.toggle("hide",!calish);
+  document.getElementById("calmode").classList.toggle("hide",!calish);
+  document.querySelectorAll("#calmode button").forEach(b=>b.classList.toggle("on",b.getAttribute("data-c")===v));
 }
+document.querySelector("#calmode").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+  setView(b.getAttribute("data-c"));renderAll(true);});
 function setWho(w){
   filterWho=w; lsSet("sg_who",w);
   document.querySelectorAll("#who .chip").forEach(c=>c.classList.toggle("on",c.getAttribute("data-w")===w));
@@ -1527,11 +1721,12 @@ document.getElementById("who").addEventListener("click",ev=>{
   const b=ev.target.closest(".chip");if(!b)return; setWho(b.getAttribute("data-w")); renderAll(true);
 });
 function setMonth(m,scroll){curMonth=m;document.querySelectorAll("#mnav .mbtn").forEach(c=>c.classList.toggle("on",c.getAttribute("data-m")===m));renderAll(scroll);}
-document.getElementById("mnav").addEventListener("click",ev=>{const b=ev.target.closest(".mbtn");if(!b)return;setMonth(b.getAttribute("data-m"),true);});
+document.getElementById("mnav").addEventListener("click",ev=>{const b=ev.target.closest(".mbtn");if(!b)return;
+  const m=b.getAttribute("data-m"); if(m===TODAY.slice(0,7)) selDate=TODAY; setMonth(m,true);});
 document.getElementById("todaybtn").addEventListener("click",()=>{
   const tm=TODAY.slice(0,7); if(!MONTHS.includes(tm)) return;
   selDate=TODAY; if(curView==="list") listFilter="all";
-  if(curView==="stats"||curView==="money") setView("cal");
+  if(curView!=="cal"&&curView!=="list") setView("cal");
   setMonth(tm,true);
 });
 buildEff(); updateMeBtn(); setWho(filterWho); setView(curView);
