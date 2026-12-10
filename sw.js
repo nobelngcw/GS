@@ -1,7 +1,7 @@
 importScripts("https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js");  // 手機通知（OneSignal）
-/* 時光屋家務 service worker（版本 448ad34ba9）
+/* 時光屋家務 service worker（版本 8f2c2228a0）
    畫面檔案：先抓網路上最新的，沒網路才用快取；資料 API（Google）不經過這裡。 */
-const CACHE = "timehouse-448ad34ba9";
+const CACHE = "timehouse-8f2c2228a0";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./icon-maskable.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => {

@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>時光屋家務</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -353,6 +353,8 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 </div>
 <style>
 /* ===== v3 手帳 × 北歐風 ===== */
+html,body,button,input,a{touch-action:manipulation}
+.pinpad button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 h1,.hand,.mcard h3,.jcard h3,.statcard h3,.pcard .ptitle,.sheet h3,.rw h3{font-family:var(--hand);font-weight:700;letter-spacing:.3px}
 h1{font-size:1.35rem;display:flex;align-items:center;gap:6px}
 h1 img{width:26px;height:26px;border-radius:7px}
@@ -755,7 +757,7 @@ function updateMeBtn(){const b=document.getElementById("mebtn");
 function pickMe(then){showMeWall("",then);}
 /* ---------- 身分：選人＋4 位數密碼 ---------- */
 const SLOGANS=["家事人人有份，獎金人人有份 💰","地板不會自己變乾淨，但你會 😎","早做早輕鬆，晚做被罰款 🐷","分工合作，旅遊基金越養越肥 ✈️"];
-const WALL_T="時光屋沒有隱形人 👀", WALL_S="誰做的，App 都記得喔";
+const WALL_T="時光屋沒有隱形人 👀", WALL_S="自己的家事，自己打勾才算數 ✋";
 let wallThen=null;
 function showMeWall(msg,then){
   wallThen=then||null;
