@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>時光屋家務</title>
+<title>時光屋公共空間維護</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -67,7 +67,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 </style>
 <div id="installbar" class="hide" role="dialog" aria-label="加入主畫面"></div>
 <div id="passwall" class="hide"><form id="passform" autocomplete="off">
-  <h2>🏠 時光屋家務</h2><p>輸入家用密碼（只要輸入一次）</p>
+  <h2>🏠 時光屋公共空間維護</h2><p>輸入家用密碼（只要輸入一次）</p>
   <label for="passin" class="hide">家用密碼</label>
   <input id="passin" type="password" inputmode="text" placeholder="家用密碼">
   <button type="submit">進入</button>
@@ -112,7 +112,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 <div class="wrap">
 <header>
   <div class="htop">
-    <h1><span id="hlogo">🏠</span>時光屋家務</h1>
+    <h1><span id="hlogo">🏠</span>時光屋公共空間維護</h1>
     <button class="mebtn" id="mebtn">我是誰？</button>
     <button class="todaybtn" id="todaybtn" style="margin-left:0">今天</button>
   </div>
@@ -356,7 +356,7 @@ h1{font-size:1.25rem;font-weight:900;letter-spacing:-.5px}
 html,body,button,input,a{touch-action:manipulation}
 .pinpad button{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 h1,.hand,.mcard h3,.jcard h3,.statcard h3,.pcard .ptitle,.sheet h3,.rw h3{font-family:var(--hand);font-weight:700;letter-spacing:.3px}
-h1{font-size:1.35rem;display:flex;align-items:center;gap:6px}
+h1{font-size:1.2rem;display:flex;align-items:center;gap:6px;white-space:nowrap}
 h1 img{width:26px;height:26px;border-radius:7px}
 .slogan{font-family:var(--hand);font-size:.8rem;color:var(--accent);margin-top:3px;min-height:1.1em}
 header{background:var(--bg)}
@@ -394,8 +394,8 @@ header{background:var(--bg)}
 .pindots{display:flex;gap:14px;justify-content:center;margin:16px 0 10px}
 .pindots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--accent);display:block}
 .pindots i.on{background:var(--accent)}
-.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:270px;margin:0 auto}
-.pinpad button{height:56px;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow);font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--ink);cursor:pointer}
+.pinpad{display:grid;grid-template-columns:repeat(3,68px);gap:14px 26px;justify-content:center;margin:0 auto}
+.pinpad button{width:68px;height:68px;padding:0;border-radius:50%;border:none;background:var(--card);box-shadow:var(--shadow);font-family:var(--font);font-size:1.3rem;font-weight:700;color:var(--ink);cursor:pointer}
 .pinpad button.fn{background:none;box-shadow:none;font-size:.85rem;color:var(--muted)}
 .pinmsg{min-height:1.3em;font-size:.82rem;color:var(--over);margin-top:10px}
 .later{margin-top:18px;border:none;background:none;color:var(--muted);font-family:var(--font);font-size:.82rem;cursor:pointer;text-decoration:underline}
@@ -757,7 +757,7 @@ function updateMeBtn(){const b=document.getElementById("mebtn");
 function pickMe(then){showMeWall("",then);}
 /* ---------- 身分：選人＋4 位數密碼 ---------- */
 const SLOGANS=["家事人人有份，獎金人人有份 💰","地板不會自己變乾淨，但你會 😎","早做早輕鬆，晚做被罰款 🐷","分工合作，旅遊基金越養越肥 ✈️"];
-const WALL_T="時光屋沒有隱形人 👀", WALL_S="自己的家事，自己打勾才算數 ✋";
+const WALL_T="時光屋沒有隱形人 👀", WALL_S="大家一起顧好這個家，時光屋的英雄就是你 🦸";
 let wallThen=null;
 function showMeWall(msg,then){
   wallThen=then||null;
