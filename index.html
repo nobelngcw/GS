@@ -58,11 +58,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 #splash{position:fixed;inset:0;z-index:9999;background:#FAF6EE;overflow:hidden;transition:opacity .45s ease;cursor:pointer;-webkit-user-select:none;user-select:none;--lw:min(28vw,118px)}
 #splash.hide{opacity:0;pointer-events:none}
 #splash.off{display:none}
-.sp-ceil{position:absolute;left:50%;top:0;width:calc(var(--lw) * 3.2);height:41vh;margin-left:calc(var(--lw) * -1.6)}
-.sp-lamp{position:absolute;top:0;height:100%;width:var(--lw);animation:spDrop .9s cubic-bezier(.25,1.35,.45,1) both;animation-delay:var(--dd)}
-.sp-l1{left:0;--dd:.05s;--on:1.0s}
-.sp-l2{left:calc(var(--lw) * 1.1);--dd:.2s;--on:1.3s}
-.sp-l3{left:calc(var(--lw) * 2.2);--dd:.35s;--on:1.6s}
+.sp-ceil{position:absolute;left:50%;top:0;width:calc(var(--lw) * 3.2);height:42vh;margin-left:calc(var(--lw) * -1.6)}
+.sp-lamp{position:absolute;top:0;width:var(--lw);animation:spDrop .9s cubic-bezier(.25,1.35,.45,1) both;animation-delay:var(--dd)}
+.sp-l1{left:0;height:34vh;--dd:.05s;--on:1.0s}
+.sp-l2{left:calc(var(--lw) * 1.1);height:42vh;--dd:.2s;--on:1.3s}
+.sp-l3{left:calc(var(--lw) * 2.2);height:29vh;--dd:.35s;--on:1.6s}
 .sp-sw{position:absolute;inset:0;display:flex;flex-direction:column;transform-origin:50% 0;animation:spSwing 2.2s ease-in-out both;animation-delay:calc(var(--dd) + .7s)}
 .sp-cord{flex:1;width:1.3px;margin:0 0 -1px calc(47.2% - .65px);background:#402D22}
 .sp-body{position:relative}
@@ -71,20 +71,21 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
   background:radial-gradient(circle,rgba(255,214,140,.85) 0,rgba(240,180,90,.32) 36%,rgba(240,180,90,0) 68%);animation:spGlow .7s ease-out both;animation-delay:var(--on)}
 .sp-bulb{position:absolute;left:50%;width:calc(var(--lw) * .36);height:calc(var(--lw) * .36);margin-left:calc(var(--lw) * -.18);bottom:calc(var(--lw) * -.07);border-radius:50%;
   background:radial-gradient(circle,rgba(255,246,210,.95) 0,rgba(255,214,120,.6) 45%,rgba(255,214,120,0) 72%);animation:spOn .45s ease-out both;animation-delay:var(--on)}
-.sp-text{position:absolute;left:0;right:0;top:55vh;text-align:center}
-.sp-name{font-family:var(--hand);font-weight:700;font-size:46px;letter-spacing:.25em;padding-left:.25em;color:#3b3631;animation:spUp .8s ease-out 1.9s both}
-.sp-sub{margin-top:12px;font-size:15px;letter-spacing:.18em;padding-left:.18em;color:#756c61;animation:spUp .8s ease-out 2.25s both}
+.sp-text{position:absolute;left:0;right:0;top:56vh;text-align:center}
+.sp-name{display:block;width:min(54vw,230px);height:auto;margin:0 auto;-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);animation:spWrite .9s ease-out 1.9s both}
+.sp-sub{margin-top:14px;font-size:15px;letter-spacing:.18em;padding-left:.18em;color:#756c61;animation:spUp .7s ease-out 2.4s both}
 @keyframes spDrop{0%{transform:translateY(-105%)}100%{transform:translateY(0)}}
 @keyframes spSwing{0%{transform:rotate(0)}20%{transform:rotate(2.2deg)}45%{transform:rotate(-1.6deg)}70%{transform:rotate(.9deg)}100%{transform:rotate(0)}}
 @keyframes spLit{0%{filter:grayscale(1) brightness(1.03)}100%{filter:grayscale(0) brightness(1)}}
 @keyframes spOn{0%{opacity:0}100%{opacity:1}}
 @keyframes spGlow{0%{opacity:0;transform:scale(.4)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes spWrite{0%{-webkit-clip-path:inset(0 100% 0 0);clip-path:inset(0 100% 0 0);opacity:.2}30%{opacity:1}100%{-webkit-clip-path:inset(0 0 0 0);clip-path:inset(0 0 0 0);opacity:1}}
 @keyframes spUp{0%{opacity:0;transform:translateY(14px)}100%{opacity:1;transform:none}}
 #splash.replay *{animation-name:none!important}
 </style>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-ceil"><div class="sp-lamp sp-l1"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp1.png" alt=""><i class="sp-bulb"></i></div></div></div><div class="sp-lamp sp-l2"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp2.png" alt=""><i class="sp-bulb"></i></div></div></div><div class="sp-lamp sp-l3"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp3.png" alt=""><i class="sp-bulb"></i></div></div></div></div><div class="sp-text"><div class="sp-name">時光屋</div><div class="sp-sub">大家一起顧好這個家</div></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-ceil"><div class="sp-lamp sp-l1"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp1.png" alt=""><i class="sp-bulb"></i></div></div></div><div class="sp-lamp sp-l2"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp2.png" alt=""><i class="sp-bulb"></i></div></div></div><div class="sp-lamp sp-l3"><div class="sp-sw"><i class="sp-cord"></i><div class="sp-body"><i class="sp-glow"></i><img class="sp-img" src="splash-lamp3.png" alt=""><i class="sp-bulb"></i></div></div></div></div><div class="sp-text"><img class="sp-name" src="splash-name.png" alt="時光屋"><div class="sp-sub">大家一起顧好這個家</div></div></div>
 <script>
 /* 開場動畫：每次打開 App、或離開超過 1 分鐘再回來都會播；至少 3 秒、資料讀好才收起（最多等 8 秒）；點一下可以跳過 */
 (function(){
